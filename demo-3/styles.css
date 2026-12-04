@@ -121,7 +121,7 @@ body.mopen .mnav-grid button{opacity:1;transform:none}
 .hero h1{font-size:clamp(2.8rem,6.6vw,6.4rem);font-weight:700;line-height:.96}
 .hero-sub{margin:26px 0 34px;max-width:440px;font-size:.92rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);line-height:1.7}
 .hero-cta{display:flex;flex-wrap:wrap;gap:14px}
-.stage{position:relative}
+.stage{position:relative;user-select:none;-webkit-user-select:none}
 .hero-stage{height:min(72vh,680px)}
 .hero-logo{position:absolute;left:50%;top:50%;width:min(46%,320px);transform:translate(-50%,-50%);transition:opacity .35s}
 .hero-logo.gone{opacity:0}
@@ -212,7 +212,7 @@ body.mopen .mnav-grid button{opacity:1;transform:none}
 .svc-nav button.on{background:var(--red);color:#fff;border-color:var(--red)}
 .svc-nav button i{position:absolute;left:0;bottom:-1px;height:2px;background:var(--ink);width:0}
 .svc-stage{height:100%;min-height:320px}
-.svc-big{position:absolute;right:0;bottom:-.12em;font-family:var(--head);font-weight:700;font-size:min(34vw,420px);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(20,21,24,.07);pointer-events:none;transition:opacity .5s}
+.svc-big{user-select:none;-webkit-user-select:none;position:absolute;right:0;bottom:-.12em;font-family:var(--head);font-weight:700;font-size:min(34vw,420px);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(20,21,24,.07);pointer-events:none;transition:opacity .5s}
 
 /* service detail panel */
 .scrim{position:fixed;inset:0;z-index:70;background:rgba(10,10,12,.35);opacity:0;pointer-events:none;transition:opacity .5s}
