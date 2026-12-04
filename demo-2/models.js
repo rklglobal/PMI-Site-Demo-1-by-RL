@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GULF } from './gulf.js?v=9';
+import { BODY } from './body.js?v=1';
 
 /* Surface-sampled point clouds: models are built from real meshes, then particles are
    scattered over their triangles (area-weighted) and along feature edges. */
@@ -94,13 +95,47 @@ function gateValve(m, p, axis, rp) {      // body + bonnet + yoke + rising stem 
   flange(m, [-rp * 2.2, 0, 0], 'x', rp); flange(m, [rp * 2.2, 0, 0], 'x', rp);
   return m.pop();
 }
+/* ---------- lifelike figure: a real human body mesh, posed from joint positions ----------
+   BODY is a decimated human body in a rest pose with per-vertex body-part weights. A pose is given as joint positions (hips, knees,
+   feet, shoulders, elbows, hands, head) in the figure's own frame (facing +z, feet near y = 0, about 1.74 tall). Each body part is
+   carried from its rest bone onto the posed bone (turned, stretched along its length, and thickened a little so it reads as a
+   person in coveralls rather than bare skin), and every vertex is blended between the parts it belongs to. */
+const FH = 1.74, V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]), BJ = {}; for (const k in BODY.J) BJ[k] = V3(BODY.J[k]).multiplyScalar(FH);
+const BHEAD = BJ.Head.clone().lerp(BJ.HeadEnd, 0.62);      // middle of the skull
+function bone(a0, b0, a1, b1, fat = 1, twist = 0) {
+  const u0 = b0.clone().sub(a0), L0 = u0.length(); u0.normalize(); const u1 = b1.clone().sub(a1), L1 = u1.length(); u1.normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(u0, u1); if (twist) q.premultiply(new THREE.Quaternion().setFromAxisAngle(u1, twist));
+  const st = L1 / L0, d = new THREE.Vector3();
+  return (p, out) => { d.copy(p).sub(a0); const al = d.dot(u0); d.addScaledVector(u0, -al).multiplyScalar(fat).addScaledVector(u0, al * st).applyQuaternion(q); return out.copy(a1).add(d); };
+}
+function figure(m, J, suit = 0, w = 1.25) {
+  // the rest mesh's +x side is the figure's own left; the pose tables call the +x side "R"
+  const P = { hipA: V3(J.hipR), kneeA: V3(J.kneeR), footA: V3(J.footR), shA: V3(J.shR), elA: V3(J.elR), hdA: V3(J.hdR), hipB: V3(J.hipL), kneeB: V3(J.kneeL), footB: V3(J.footL), shB: V3(J.shL), elB: V3(J.elL), hdB: V3(J.hdL), head: V3(J.head) };
+  const hip0 = BJ.Hips, sh0 = BJ.LeftArm.clone().add(BJ.RightArm).multiplyScalar(0.5), hip1 = P.hipA.clone().add(P.hipB).multiplyScalar(0.5), sh1 = P.shA.clone().add(P.shB).multiplyScalar(0.5);
+  // torso: hips to shoulders, then turned about the spine so the shoulder line matches the pose
+  const up1 = sh1.clone().sub(hip1).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(sh0.clone().sub(hip0).normalize(), up1), l0 = new THREE.Vector3(1, 0, 0).applyQuaternion(q0), l1 = P.shA.clone().sub(P.shB); l1.addScaledVector(up1, -l1.dot(up1)).normalize(); l0.addScaledVector(up1, -l0.dot(up1)).normalize();
+  const tw = Math.atan2(new THREE.Vector3().crossVectors(l0, l1).dot(up1), l0.dot(l1)), torso = bone(hip0, sh0, hip1, sh1, 1.13, tw), tmp = new THREE.Vector3();
+  const hq = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(J.tilt || [0, 0, 0]))), headT = (p, out) => out.copy(p).sub(BHEAD).applyQuaternion(hq).add(P.head);
+  const neck1 = torso(BJ.Neck, new THREE.Vector3()).clone();
+  const footT = (rest, f1) => { const r0 = rest.clone(), sc = new THREE.Vector3(1.22, 1.15, 1.18); return (p, out) => out.copy(p).sub(r0).multiply(sc).add(f1); };
+  const armUA = bone(BJ.LeftArm, BJ.LeftForeArm, P.shA, P.elA, 1.32), armLA = bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.28), armUB = bone(BJ.RightArm, BJ.RightForeArm, P.shB, P.elB, 1.32), armLB = bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.28);
+  const T = [torso, torso, bone(BJ.Neck, BHEAD, neck1, P.head, 1.1), headT,
+    armUA, armLA, bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.12), armUB, armLB, bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.12),
+    bone(BJ.LeftUpLeg, BJ.LeftLeg, P.hipA, P.kneeA, 1.24), bone(BJ.LeftLeg, BJ.LeftFoot, P.kneeA, P.footA, 1.3), footT(BJ.LeftFoot, P.footA),
+    bone(BJ.RightUpLeg, BJ.RightLeg, P.hipB, P.kneeB, 1.24), bone(BJ.RightLeg, BJ.RightFoot, P.kneeB, P.footB, 1.3), footT(BJ.RightFoot, P.footB)];
+  const n = BODY.v.length / 3, pos = new Float32Array(n * 3), v = new THREE.Vector3(), o = new THREE.Vector3(), acc = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { v.set(BODY.v[i * 3], BODY.v[i * 3 + 1], BODY.v[i * 3 + 2]).multiplyScalar(FH); acc.set(0, 0, 0); for (let c = 0; c < 3; c++) { const wt = BODY.w[i * 3 + c]; if (wt) acc.addScaledVector(T[BODY.g[i * 3 + c]](v, o), wt); } pos[i * 3] = acc.x; pos[i * 3 + 1] = acc.y; pos[i * 3 + 2] = acc.z; }
+  // skin (head, hands) stays ink; everything else takes the coverall colour
+  const skin = [], cloth = []; for (let t = 0; t < BODY.i.length; t += 3) { const g = BODY.g[BODY.i[t] * 3]; (g === 3 || g === 6 || g === 9 ? skin : cloth).push(BODY.i[t], BODY.i[t + 1], BODY.i[t + 2]); }
+  [[skin, 0], [cloth, suit]].forEach(([idx, t]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); m.add(g.toNonIndexed(), { w, t }); });
+}
+const STAND = { hipL: [-0.1, 0.92, 0], hipR: [0.1, 0.92, 0], kneeL: [-0.11, 0.49, 0.02], footL: [-0.13, 0.07, 0], kneeR: [0.11, 0.49, 0.02], footR: [0.13, 0.07, 0], shL: [-0.2, 1.42, 0], shR: [0.2, 1.42, 0], elL: [-0.25, 1.14, 0.03], hdL: [-0.22, 0.9, 0.1], elR: [0.25, 1.14, 0.03], hdR: [0.22, 0.9, 0.1], head: [0, 1.63, 0.02] };
 function person(m, p, ry = 0, s = 0.27, weld = false) {
   m.push(p, [0, ry, 0], s);
-  [-0.1, 0.1].forEach(x => m.add(cyl(0.065, 0.8, 10), { p: [x, 0.4, 0], w: 2.1 }));
-  m.add(new THREE.CapsuleGeometry(0.17, 0.36, 4, 12), { p: [0, 1.12, 0], s: [1, 1, 0.7], w: 2.1 });
-  if (weld) { rod(m, [-0.24, 1.3, 0], [-0.1, 1.12, 0.42], 0.05, { w: 2.1 }); rod(m, [0.24, 1.3, 0], [0.08, 1.15, 0.45], 0.05, { w: 2.1 }); rod(m, [0.08, 1.15, 0.45], [0.02, 1.0, 0.82], 0.014, { w: 4 }); m.add(box(0.26, 0.3, 0.1), { p: [0, 1.55, 0.13], e: 3, w: 2.1 }); m.add(box(0.16, 0.06, 0.02), { p: [0, 1.58, 0.185], e: 2, w: 1 }); }
-  else [-0.25, 0.25].forEach(x => m.add(cyl(0.05, 0.55, 8), { p: [x, 1.1, 0.05], r: [0.25, 0, x * 0.5], w: 2.1 }));
-  m.add(sph(0.11), { p: [0, 1.56, 0], w: 2.1 }).add(dome(0.13), { p: [0, 1.6, 0], w: 2 }).add(ring(0.1, 0.19), { p: [0, 1.61, 0.03], r: UP, w: 2 });
+  const J = weld ? { ...STAND, kneeL: [-0.12, 0.5, 0.1], footL: [-0.13, 0.07, 0.12], footR: [0.14, 0.07, -0.12], elL: [-0.24, 1.2, 0.2], hdL: [-0.1, 1.12, 0.42], elR: [0.24, 1.2, 0.2], hdR: [0.08, 1.15, 0.45], head: [0, 1.6, 0.07], tilt: [0.35, 0, 0] } : STAND;
+  figure(m, J, 0, 1.2);
+  if (weld) { rod(m, [0.08, 1.15, 0.45], [0.02, 1.0, 0.82], 0.014, { w: 4 }); m.push(J.head, J.tilt); m.add(box(0.2, 0.26, 0.06), { p: [0, -0.03, 0.11], e: 3, w: 2.1 }); m.add(box(0.13, 0.05, 0.02), { p: [0, 0.0, 0.145], e: 2, w: 1 }); m.pop(); }      // stinger and welding hood
+  m.push(J.head, J.tilt || [0, 0, 0]); m.add(dome(0.124), { p: [0, 0.035, 0], s: [1, 0.9, 1.12], w: 2 }).add(ring(0.118, 0.15), { p: [0, 0.035, 0.03], r: UP, s: [1, 1.28, 1], w: 2 }); m.pop();      // hard hat
   return m.pop();
 }
 function cloud(m, c, r, w, t = 1, sc = [1, 1, 1]) { return m.add(sph(r), { p: c, s: sc, w: w * 0.12, t }).add(sph(r * 0.4), { p: c, s: sc, w: w * 0.5, t }); }
@@ -415,17 +450,12 @@ function facility() {
 // a worker built from joints: red coveralls (tint 1), hard hat with brim and ridge, safety glasses, blue ear muffs (tint 2)
 function worker(m, base, ry, J) {
   m.push(base, [0, ry, 0]);
-  const suit = J.suit === undefined ? 1 : J.suit, limb = (a, b, r, t = suit, w = 2.4) => { rod(m, a, b, r, { w, t }); m.add(sph(r), { p: b, w: w * 0.6, t }); };
-  limb(J.hipL, J.kneeL, 0.06); limb(J.kneeL, J.footL, 0.05); limb(J.hipR, J.kneeR, 0.06); limb(J.kneeR, J.footR, 0.05);
-  [J.footL, J.footR].forEach(f => m.add(box(0.1, 0.07, 0.26), { p: [f[0], f[1] - 0.02, f[2] + (J.toe || 0.08)], e: 2, w: 2.6 }));
-  m.add(box(0.31, 0.15, 0.17), { p: [(J.hipL[0] + J.hipR[0]) / 2, (J.hipL[1] + J.hipR[1]) / 2 + 0.03, (J.hipL[2] + J.hipR[2]) / 2], e: 2, w: 2.4, t: suit });      // pelvis: wider than deep, so the hips visibly turn with the body
-  m.add(new THREE.CapsuleGeometry(0.15, 0.32, 4, 12), { p: J.chest, r: J.lean || [0, 0, 0], s: [1, 1, 0.72], w: 2.4, t: suit });
-  [[J.shL, J.elL, J.hdL], [J.shR, J.elR, J.hdR]].forEach(([a, b, c]) => { limb(a, b, 0.045); limb(b, c, 0.04); m.add(sph(0.045), { p: c, w: 2.5 }); });
+  const suit = J.suit === undefined ? 1 : J.suit;
+  figure(m, J, suit);
   // reflective bands on the coveralls
-  [[J.elL, J.hdL], [J.elR, J.hdR], [J.kneeL, J.footL], [J.kneeR, J.footR]].forEach(([a, b]) => { const q = a.map((v, k) => v + (b[k] - v) * 0.45); m.add(sph(0.055), { p: q, s: [1, 0.35, 1], w: 3 }); });
+  [[J.elL, J.hdL], [J.elR, J.hdR], [J.kneeL, J.footL], [J.kneeR, J.footR]].forEach(([a, b]) => { const q = a.map((v, k) => v + (b[k] - v) * 0.45); m.add(tor(0.058, 0.012), { p: q, r: UP, w: 2.5 }); });
   if (J.belt) { m.add(tor(0.16, 0.022), { p: [0, 0.96, 0], r: UP, s: [1, 0.75, 1], w: 4 }); m.add(box(0.06, 0.16, 0.08), { p: [0.19, 0.88, 0.02], e: 3, w: 5 }).add(box(0.05, 0.06, 0.09), { p: [0.19, 0.98, 0.04], r: [0.3, 0, 0], w: 5 }); m.add(box(0.05, 0.08, 0.03), { p: [-0.16, 1.4, 0.1], e: 2, w: 4 }); }   // duty belt, holstered sidearm, shoulder radio
   const h = J.head, hr = 0.105;
-  m.add(sph(hr), { p: h, w: 2.4 });
   m.push(h, J.tilt || [0, 0, 0]);
   const hat = J.hat || 'hard';
   if (hat === 'hard') {
