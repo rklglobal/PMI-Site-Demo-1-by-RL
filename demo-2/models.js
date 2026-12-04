@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GULF } from './gulf.js?v=9';
 import { BODY } from './body.js?v=1';
+import { EXC, VAC, CRANE, HAT } from './machines.js?v=1';
 
 /* Surface-sampled point clouds: models are built from real meshes, then particles are
    scattered over their triangles (area-weighted) and along feature edges. */
@@ -207,7 +208,16 @@ function rbox(w, h, d, r = Math.min(w, h) * 0.18) {      // box with rounded lon
   const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -d / 2); return g;
 }
 // hard hat fitted to the real head (head frame: origin at the middle of the skull, +z is the face): shell, rain-gutter rim, front peak, top ribs
-function hardhat(m, w = 3) {
+const MGEO = new Map();
+function mgeo(M) { if (!MGEO.has(M)) { const g = new THREE.BufferGeometry(), p = new Float32Array(M.v.length); for (let i = 0; i < p.length; i++) p[i] = M.v[i] / M.q; g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(M.i); MGEO.set(M, g); } return MGEO.get(M); }
+// real machine mesh (metres) set on the ground at p, heading ry, k scene units per metre. Triangles below `low` metres (dense track shoes) are thinned by lf so they don't swamp the rest.
+function machine(m, M, p, ry, k, w = 1, e = 1.1, low = 0, lf = 1) {
+  if (!low) return m.add(mgeo(M), { p, r: [0, ry, 0], s: k, w, e, ea: 32 });
+  const key = M.q + ':' + low + ':' + M.v.length; if (!MGEO.has(key)) { const g = mgeo(M), P = g.attributes.position, lo = [], hi = []; for (let t = 0; t < M.i.length; t += 3) { const y = (P.getY(M.i[t]) + P.getY(M.i[t + 1]) + P.getY(M.i[t + 2])) / 3; (y < low ? lo : hi).push(M.i[t], M.i[t + 1], M.i[t + 2]); } MGEO.set(key, [lo, hi].map(ix => { const q = new THREE.BufferGeometry(); q.setAttribute('position', P); q.setIndex(ix); return q; })); }
+  const [lo, hi] = MGEO.get(key); m.add(hi, { p, r: [0, ry, 0], s: k, w, e, ea: 32 }); return m.add(lo, { p, r: [0, ry, 0], s: k, w: w * lf, e: e * lf * 1.6, ea: 32 });
+}
+function hardhat(m, w = 3) { m.add(mgeo(HAT), { p: [0, -0.004, 0.05], w, e: w * 0.5, ea: 30 }); }
+function hardhatOld(m, w = 3) {
   const c = [0, 0.03, 0.05], rx = 0.098, ry = 0.082, rz = 0.122;
   m.add(dome(1), { p: c, s: [rx, ry, rz], w });
   m.add(ring(1, 1.09), { p: c, r: UP, s: [rx, rz, 1], w: w * 1.2 });
@@ -346,19 +356,20 @@ function mechanical() {
 /* ---------- 2 · Civil: excavator, footing with rebar, spoil pile ---------- */
 function civilWork() {
   const m = new Model(), g = -1.5;
-  m.push([-0.7, 0, 0]); excavator(m, g); m.pop();
+  const K = 0.27;      // one scale for everything in the scene: scene units per metre
+  machine(m, EXC, [-1.0, g, -0.55], 0, K, 0.3, 1.5, 1.05, 0.12);
   // spoil pile under the bucket, footing with rebar cage and formwork
-  m.add(new THREE.ConeGeometry(0.45, 0.34, 20, 4, true), { p: [0.7, g + 0.17, 0.62], w: 1.2 }).add(new THREE.ConeGeometry(0.28, 0.2, 16, 3, true), { p: [1.05, g + 0.1, 0.9], w: 1.2 });
+  m.add(new THREE.ConeGeometry(0.45, 0.34, 20, 4, true), { p: [1.0, g + 0.17, 0.05], s: [0.85, 1, 0.85], w: 1.2 }).add(new THREE.ConeGeometry(0.28, 0.2, 16, 3, true), { p: [1.3, g + 0.1, 0.45], w: 1.2 });
   m.push([1.5, 0, -1.0]); m.add(box(0.95, 0.14, 0.95), { p: [0, g + 0.07, 0], e: 2.5 }).add(box(0.5, 0.3, 0.5), { p: [0, g + 0.29, 0], e: 2.5 });
   for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) if (i % 3 === 0 || k % 3 === 0) m.line([-0.18 + i * 0.12, g + 0.44, -0.18 + k * 0.12], [-0.18 + i * 0.12, g + 0.95, -0.18 + k * 0.12], 1.6);
   [0.6, 0.75, 0.9].forEach(y => m.poly([[-0.18, g + y, -0.18], [0.18, g + y, -0.18], [0.18, g + y, 0.18], [-0.18, g + y, 0.18]], 1.2, true));
   for (let i = 0; i < 6; i++) { m.line([-0.45 + i * 0.18, g + 0.145, -0.45], [-0.45 + i * 0.18, g + 0.145, 0.45], 0.5); m.line([-0.45, g + 0.145, -0.45 + i * 0.18], [0.45, g + 0.145, -0.45 + i * 0.18], 0.5); } m.pop();
   // concrete mixer truck backed up to a formed slab, chute out
-  m.push([-1.36, 0, 1.5], [0, PI, 0]); mixerTruck(m, g, 0.2); m.pop();
+  m.push([-2.0, 0, 1.5], [0, PI, 0]); mixerTruck(m, g, K); m.pop();
   m.push([1.42, 0, 1.6]); m.add(box(1.0, 0.09, 0.62), { p: [0, g + 0.045, 0], e: 3 });
   for (let i = 0; i <= 6; i++) m.line([-0.48 + i * 0.16, g + 0.1, -0.29], [-0.48 + i * 0.16, g + 0.1, 0.29], 0.7); for (let i = 0; i <= 4; i++) m.line([-0.48, g + 0.1, -0.28 + i * 0.14], [0.48, g + 0.1, -0.28 + i * 0.14], 0.7);
   [[-0.52, -0.33], [0.52, -0.33], [0.52, 0.33], [-0.52, 0.33]].forEach(([x, z]) => m.line([x, g, z], [x, g + 0.2, z], 1.5)); m.pop();
-  person(m, [1.55, g, 1.02], 0.4, 0.3);
+  person(m, [1.55, g, 1.02], 0.4, K);
   return { m, hot: { enter: [2.2, 0.6, 0], a: [0.5, 1.0, 0], b: [2.2, -0.7, -0.3], c: [-2.2, -0.6, 0.4] } };
 }
 
@@ -414,39 +425,12 @@ function softCraft() {
 
 /* ---------- 4 · Industrial cleaning: vacuum truck and hydroblast crew ---------- */
 function cleaning() {
-  const m = new Model(), g = -1.5, k = 0.33, P = (x, y, z) => [x * k, g + y * k, z * k];
-  // hydro-excavation (vacuum) truck facing +x: hooded cab, blower and filter module, debris tank with full-opening rear door, top-mounted boom and dig tube
-  m.push([1.5, 0, 0]);
-  truckFront(m, g, k);
-  [-7.1, -8.45].forEach(x => [-0.88, 0.88].forEach(z => wheel(m, P(x, 0.52, z), 0.52 * k, 0.62 * k)));
-  [-0.88, 0.88].forEach(z => { m.add(box(3.0 * k, 0.04 * k, 0.72 * k), { p: P(-7.78, 1.16, z), e: 1.5, w: 1 }); m.add(box(0.03 * k, 0.5 * k, 0.66 * k), { p: P(-9.3, 0.9, z), e: 1.5, w: 1 }); });      // fenders, mud flaps
-  // blower / filter module behind the cab: housing, vertical silencer, cyclone
-  m.add(rbox(1.25 * k, 1.75 * k, 2.3 * k, 0.12 * k), { p: P(-4.4, 2.0, 0), e: 2, w: 0.8 }); for (let y = 1.4; y < 2.7; y += 0.14) [-1.16, 1.16].forEach(z => m.line(P(-4.9, y, z), P(-3.9, y, z), 0.8));
-  m.add(cyl(0.26 * k, 1.5 * k, 16), { p: P(-4.15, 3.5, 0.7), w: 1.2 }).add(cyl(0.1 * k, 0.4 * k, 10), { p: P(-4.15, 4.4, 0.7), w: 1.5 });
-  m.add(cyl(0.4 * k, 1.1 * k, 18), { p: P(-4.6, 3.4, -0.55), w: 1.1 }).add(new THREE.ConeGeometry(0.4 * k, 0.5 * k, 18, 1, true), { p: P(-4.6, 2.62, -0.55), r: [PI, 0, 0], w: 1.2 });
-  // debris tank: cylinder with a dished front head and a dished, top-hinged rear door on two rams
-  const ty = 2.42, tr = 1.12, x0 = -5.2, x1 = -9.15;
-  m.add(cyl(tr * k, (x0 - x1) * k, 44), { p: P((x0 + x1) / 2, ty, 0), r: AX, w: 0.8 });
-  m.add(dome(tr * k), { p: P(x0, ty, 0), r: [0, 0, -PI / 2], s: [1, 0.3, 1], w: 0.9 }).add(dome(tr * k), { p: P(x1 - 0.12, ty, 0), r: [0, 0, PI / 2], s: [1, 0.34, 1], w: 0.9 });
-  [x0, -6.1, -7.1, -8.1, x1, x1 - 0.12].forEach(x => m.add(tor((tr + 0.012) * k, 0.02 * k), { p: P(x, ty, 0), r: [0, PI / 2, 0], w: 2.2 }));
-  for (let j = 0; j < 8; j++) { const a = j / 8 * PI * 2; m.add(box(0.2 * k, 0.1 * k, 0.1 * k), { p: P(x1 - 0.06, ty + Math.cos(a) * (tr + 0.06), Math.sin(a) * (tr + 0.06)), e: 2, w: 2 }); }      // door dogs
-  [-0.75, 0.75].forEach(z => { m.poly([P(x1 + 0.9, ty + tr + 0.12, z), P(x1 - 0.1, ty + tr + 0.16, z), P(x1 - 0.25, ty + tr - 0.25, z)], 2.5); rod(m, P(x1 + 0.7, ty + 0.2, z * 1.52), P(x1 - 0.2, ty - 0.35, z * 1.5), 0.07 * k, { w: 1.6 }); });      // hinge arms and door rams
-  m.add(cyl(0.3 * k, 0.16 * k, 18), { p: P(-7.6, ty + tr + 0.05, 0), w: 1.5 }).add(new THREE.CircleGeometry(0.3 * k, 18), { p: P(-7.6, ty + tr + 0.14, 0), r: UP, w: 2 });      // top manway
-  [-1.0, 1.0].forEach(z => { m.add(rbox(3.6 * k, 0.75 * k, 0.5 * k, 0.1 * k), { p: P(-7.15, 1.52, z), r: [0, 0, 0], e: 2, w: 0.9 }); m.add(box(1.0 * k, 0.5 * k, 0.45 * k), { p: P(-5.75, 0.82, z * 1.02), e: 2.5, w: 1 }); });      // saddle water tanks and tool boxes
-  { const z = 1.2; m.add(cyl(0.42 * k, 0.5 * k, 20), { p: P(-9.0, 1.35, z), r: [PI / 2, 0, 0], w: 0.9, e: 1.5 }); for (let j = 0; j < 5; j++) m.add(tor((0.3 + j * 0.03) * k, 0.02 * k), { p: P(-9.0, 1.35, z + 0.27), w: 2 }); }      // hose reel
-  { const z = -1.16; [-5.35, -5.8].forEach(x => m.line(P(x, 1.0, z), P(x, 3.5, z), 1.8)); for (let y = 1.2; y < 3.5; y += 0.3) m.line(P(-5.35, y, z), P(-5.8, y, z), 1.4); }      // ladder
-  // boom: turret on the tank top, telescoping arm swung out over the side, lift ram, dig tube hanging to the sump
-  const bx = -5.9, by = ty + tr, ex = -6.9, ez = 3.25, eh = 4.25;
-  m.add(cyl(0.34 * k, 0.5 * k, 16), { p: P(bx, by + 0.25, 0), w: 1.3, e: 1.5 });
-  rod(m, P(bx, by + 0.55, 0), P(ex * 0.6 + bx * 0.4, eh - 0.08, ez * 0.55), 0.17 * k, { w: 1.1 }); rod(m, P(ex * 0.6 + bx * 0.4, eh - 0.08, ez * 0.55), P(ex, eh, ez), 0.135 * k, { w: 1.2 });
-  rod(m, P(bx, by + 0.15, 0.3), P(bx * 0.7 + ex * 0.3, by + 0.72, ez * 0.3), 0.06 * k, { w: 2 });
-  m.add(pipeGeo([P(ex, eh, ez), P(ex - 0.05, eh + 0.05, ez + 0.45), P(ex - 0.05, 2.3, ez + 0.45)], 0.13 * k, 0.35 * k), { w: 1.2 });
-  rod(m, P(ex - 0.05, 2.3, ez + 0.45), P(ex - 0.05, 0.12, ez + 0.45), 0.105 * k, { w: 1.3 });
-  for (let y = 2.4; y < eh - 0.1; y += 0.16) m.add(tor(0.14 * k, 0.014 * k), { p: P(ex - 0.05, y, ez + 0.45), r: UP, w: 2 });
-  [1.0, 1.45].forEach(y => m.line(P(ex - 0.35, y, ez + 0.45), P(ex + 0.25, y, ez + 0.45), 2));      // dig tube handles
-  m.add(ring(0.38 * k, 0.85 * k), { p: P(ex - 0.05, 0.02, ez + 0.45), r: UP, w: 2, e: 2 }).add(cyl(0.38 * k, 0.3 * k, 16), { p: P(ex - 0.05, -0.15, ez + 0.45), w: 1 });      // sump being dug
-  m.add(sph(0.07 * k), { p: P(-3.0, 2.95, 0), w: 4, t: 1 });      // beacon
-  m.pop();
+  const m = new Model(), g = -1.5, k = 0.3;
+  // industrial vacuum truck (real mesh), facing +x
+  machine(m, VAC, [-0.05, g, 0], 0, k, 0.07, 0.8);
+  // suction hose off the rear of the tank down to a sump
+  m.add(pipeGeo([[-1.5, g + 0.42, 0.25], [-1.95, g + 0.42, 0.25], [-1.95, g + 0.07, 0.8], [-1.6, g + 0.07, 1.15]], 0.05, 0.16), { w: 0.25 });
+  m.add(ring(0.16, 0.3), { p: [-1.55, g + 0.01, 1.2], r: UP, w: 0.4, e: 1.5 });
   // hydroblast crew: lance, hose from the truck, jet hitting a pipe flange
   person(m, [0.55, g, 1.15], PI / 2, 0.3); rod(m, [0.62, g + 0.32, 1.15], [1.05, g + 0.26, 1.15], 0.012, { w: 3 });
   m.poly([[0.3, g + 0.5, 0.3], [0.2, g + 0.02, 0.7], [0.45, g + 0.02, 1.0], [0.6, g + 0.3, 1.13]], 2);
@@ -620,14 +604,8 @@ function quality() {
 /* ---------- Experience: crawler crane setting a pipe module on its pad ---------- */
 function experience() {
   const m = new Model(), g = -1.5;
-  [-0.45, 0.45].forEach(z => { m.add(box(1.6, 0.22, 0.3), { p: [-1.1, g + 0.11, z], e: 3, w: 1 }); for (let k = 0; k < 12; k++) m.line([-1.85 + k * 0.135, g + 0.22, z - 0.15], [-1.85 + k * 0.135, g + 0.22, z + 0.15], 0.6); });
-  m.add(box(1.05, 0.38, 0.8), { p: [-1.15, g + 0.42, 0], e: 3, w: 1 }).add(box(0.36, 0.34, 0.3), { p: [-0.7, g + 0.78, 0.25], e: 3, w: 1.2 }).add(box(0.36, 0.42, 0.78), { p: [-1.6, g + 0.82, 0], e: 3, w: 1 });
-  const P0 = new THREE.Vector3(-0.8, g + 0.65, 0), P1 = new THREE.Vector3(0.75, g + 2.85, 0), ax = P1.clone().sub(P0), L = ax.length(), dir = ax.clone().normalize(), nrm = new THREE.Vector3(-dir.y, dir.x, 0);
-  const C = [[0.13, 0.1], [-0.13, 0.1], [0.13, -0.1], [-0.13, -0.1]].map(([zz, nn]) => t => P0.clone().addScaledVector(dir, t).addScaledVector(nrm, nn).add(new THREE.Vector3(0, 0, zz)).toArray());
-  C.forEach(c => rod(m, c(0), c(L), 0.014, { w: 2.2 }));
-  for (let k = 0; k < 16; k++) { const t0 = k / 16 * L, t1 = (k + 1) / 16 * L; [[0, 1], [2, 3], [0, 2], [1, 3]].forEach(([a, b]) => m.line(C[a](k % 2 ? t0 : t1), C[b](k % 2 ? t1 : t0), 1.3)); }
-  m.line([-1.6, g + 1.05, 0], P1.toArray(), 1.2).line([-1.6, g + 1.05, 0.05], [-0.6, g + 1.95, 0.05], 0.8);                        // pendant lines
-  const hook = [P1.x, g + 1.7, 0]; m.line(P1.toArray(), hook, 2.2).line([P1.x + 0.04, P1.y, 0], [hook[0] + 0.04, hook[1], 0], 2.2); m.add(box(0.12, 0.16, 0.08), { p: hook, e: 3, w: 2 });
+  const K = 0.22, P1 = { x: 0.75 }, hook = [0.75, g + 9.6 * K, 0];      // crane is a real mesh; its main hook hangs 7.185 m ahead of the track centre, 9.6 m up
+  machine(m, CRANE, [P1.x - 7.185 * K, g, 0], 0, K, 0.3, 1.6, 1.35, 0.08);
   // module: steel frame with piping inside, hanging over its pad
   const mx = P1.x, my = g + 0.95, W = 1.0, H = 0.5, D = 0.7;
   m.add(box(W, H, D), { p: [mx, my, 0], e: 5, w: 0 }); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => m.line(hook, [mx + a * W / 2, my + H / 2, b * D / 2], 1.6));
@@ -636,8 +614,8 @@ function experience() {
   m.add(cyl(0.12, 0.3, 20), { p: [mx + 0.25, my - 0.08, 0.15] }); gateValve(m, [mx - 0.2, my + 0.14, 0.0], 'x', 0.035);
   m.add(box(1.25, 0.06, 0.95), { p: [mx, g + 0.03, 0], e: 3, w: 0.8 }); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => m.add(cyl(0.012, 0.08, 6), { p: [mx + a * 0.45, g + 0.09, b * 0.3], w: 3 }));
   // riggers on the tag lines
-  person(m, [1.75, g, 0.75], -2.2, 0.3); person(m, [-0.1, g, 0.95], 2.4, 0.3);
-  m.line([mx + W / 2, my - H / 2, D / 2], [1.68, g + 0.35, 0.7], 1.2).line([mx - W / 2, my - H / 2, D / 2], [-0.04, g + 0.35, 0.88], 1.2);
+  person(m, [1.75, g, 0.75], -2.2, K); person(m, [-0.1, g, 0.95], 2.4, K);
+  m.line([mx + W / 2, my - H / 2, D / 2], [1.7, g + 0.26, 0.72], 1.2).line([mx - W / 2, my - H / 2, D / 2], [-0.06, g + 0.26, 0.9], 1.2);
   return { m, hot: { enter: [2.2, 0.7, 0], a: [0.7, 0.2, 0.6], b: [-1.6, -0.6, 0.6], c: [0.6, 1.4, 0] } };
 }
 
