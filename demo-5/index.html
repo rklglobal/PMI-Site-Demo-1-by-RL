@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quality Control – PMI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: PMI's own site, same header/footer/colours, tighter copy, confident not salesy.
+   IDEA: a QC hold-point sheet — the work moves forward only when an inspector signs off.
+   PICTURE: dark hero over plant photo; stamp-style certification badges that "stamp" in.
+   COLOUR/TYPE: white + #F4F5F6 bands, ink #15181B, PMI red #E0301E; Oswald caps headings, Inter body.
+   LAYOUT: matches antoniom265.sg-host.com/quality section order, with smooth pop-up detail boxes. */
+:root{color-scheme:light;--red:#E0301E;--red2:#b9230f;--ink:#15181B;--mut:#5b636b;--gray:#F4F5F6;--line:#e3e6e9;--card:#fff;--max:1236px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Inter,system-ui,Segoe UI,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Oswald,"Arial Narrow",Impact,sans-serif;font-weight:700;letter-spacing:.5px;line-height:1.08;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 18px}
+.eb{font:600 13px/1 Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--red);margin:0 0 14px}
+.wrap .eb{color:var(--red)}
+.rule{width:56px;height:3px;background:var(--red);margin:18px 0 22px;transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.8,.2,1) .2s}
+.in .rule,.rule.in{transform:scaleX(1)}
+[data-r]{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+[data-r].in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-r]{opacity:1;transform:none}.rule{transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER (matches live site) ============ -->
+<style>
+.hd{position:relative;z-index:50;background:#fff}
+.hd .wrap{display:flex;align-items:center;justify-content:space-between;height:132px;max-width:none;padding:0 40px}
+.logo img{height:99px;display:block}
+.nav{display:flex;gap:40px;align-items:center}
+.nav>div{position:relative}
+.nav a.t{font:600 14px/1 Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;padding:12px 0;display:inline-block;position:relative}
+.nav a.t::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--red);transform:scaleX(0);transition:transform .3s}
+.nav a.t:hover::after,.nav a.on::after{transform:scaleX(1)}
+.nav a.on{color:var(--ink)}
+.nav a small{font-size:9px;color:#8a9096;margin-left:4px;vertical-align:2px}
+.dd{position:absolute;top:100%;left:-18px;min-width:270px;background:#fff;border-top:3px solid var(--red);box-shadow:0 18px 40px rgba(0,0,0,.12);padding:8px 0;opacity:0;visibility:hidden;transform:translateY(8px);transition:.25s}
+.nav>div:hover .dd,.nav>div:focus-within .dd{opacity:1;visibility:visible;transform:none}
+.dd a{display:block;padding:9px 20px;font-size:14px;text-decoration:none}.dd a:hover{background:var(--gray);color:var(--red)}
+.mb{display:none;background:none;border:0;width:44px;height:44px;cursor:pointer}
+.mb span{display:block;height:2px;background:var(--ink);margin:6px 8px}
+@media(max-width:1100px){.nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 18px;box-shadow:0 18px 30px rgba(0,0,0,.1)}.nav.open{display:flex}.dd{display:none}.mb{display:block}.hd .wrap{height:96px;padding:0 20px}.logo img{height:72px}}
+</style>
+<header class="hd" id="hd">
+  <div class="wrap">
+    <a class="logo" href="https://antoniom265.sg-host.com/"><img src="../assets/pmi-logo.png" alt="PMI – Palacios Marine Industrial"></a>
+    <button class="mb" id="mb" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav class="nav" id="nav">
+      <div><a class="t" href="https://antoniom265.sg-host.com/">Home</a></div>
+      <div><a class="t" href="https://antoniom265.sg-host.com/about-pmi/">About PMI</a></div>
+      <div><a class="t" href="https://antoniom265.sg-host.com/safety/">Safety</a></div>
+      <div><a class="t on" href="#top">Quality</a></div>
+      <div><a class="t" href="https://antoniom265.sg-host.com/services-2/">Services <small>▾</small></a>
+        <div class="dd">
+          <a href="https://antoniom265.sg-host.com/services-2/mechanical/">Mechanical</a>
+          <a href="https://antoniom265.sg-host.com/services-2/railcar-repair/">Railcar Repair</a>
+          <a href="https://antoniom265.sg-host.com/services-2/shop-services/">Shop Services</a>
+          <a href="https://antoniom265.sg-host.com/services-2/civil/">Civil</a>
+          <a href="https://antoniom265.sg-host.com/services-2/soft-craft/">Soft Craft</a>
+          <a href="https://antoniom265.sg-host.com/services-2/industrial-cleaning-tank-services/">Industrial Cleaning &amp; Tank Services</a>
+          <a href="https://antoniom265.sg-host.com/services-2/pipeline/">Pipeline</a>
+          <a href="https://antoniom265.sg-host.com/services-2/facility-services/">Facility Services</a>
+        </div></div>
+      <div><a class="t" href="https://antoniom265.sg-host.com/wp-content/themes/pmi-industrial/assets/docs/PMI-Brochure-2026.pdf">Brochures <small>▾</small></a>
+        <div class="dd">
+          <a href="https://antoniom265.sg-host.com/wp-content/themes/pmi-industrial/assets/docs/PMI-Brochure-2026.pdf">PMI Brochure 2026</a>
+          <a href="https://antoniom265.sg-host.com/wp-content/uploads/2025/01/PMI-Digital-Brochure.pdf">PMI E-Brochure</a>
+          <a href="https://antoniom265.sg-host.com/wp-content/uploads/2024/11/MBE-2025.pdf">PMI MBE Certificate</a>
+        </div></div>
+      <div><a class="t" href="https://antoniom265.sg-host.com/careers/">Careers</a></div>
+      <div><a class="t" href="https://antoniom265.sg-host.com/contact-us/">Contact Us</a></div>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO (live-site photo & layout) ============ -->
+<style>
+.hero{position:relative;color:#fff;background:#3a4650;overflow:hidden}
+.hero .ph{position:absolute;inset:0;background:url("quality-hero.jpg") 50% 38%/cover no-repeat;transform:scale(1.08);animation:kb 14s cubic-bezier(.2,.6,.2,1) forwards}
+@keyframes kb{to{transform:scale(1)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(0,0,0,.72),rgba(0,0,0,.3))}
+.hero .hc{position:relative;z-index:2;max-width:1040px;padding:80px 56px 150px}
+.hero h1{font-size:64px;line-height:1;text-transform:uppercase}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:6px}
+.hero h1 .ln>span{display:block;transform:translateY(105%);animation:up 1s cubic-bezier(.2,.8,.2,1) .15s forwards}
+.hero h1 .ln:nth-child(2)>span{color:var(--red);animation-delay:.35s}
+@keyframes up{to{transform:none}}
+.hero p.sub{max-width:520px;color:#e0e4e8;font-size:16px;line-height:1.6;margin:24px 0 28px}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 26px;font:600 14px/1 Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer;transition:.25s}
+.btn:hover{background:var(--red2);border-color:var(--red2)}
+.btn.gh{background:transparent;border-color:rgba(255,255,255,.7)}.btn.gh:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.chip{border:1px solid rgba(255,255,255,.28);background:rgba(15,17,19,.35);backdrop-filter:blur(6px);padding:8px 13px;font-size:13.5px;color:#e9ecef}
+.chip b{color:#fff;font-weight:600}
+@media(max-width:700px){.hero .hc{padding:56px 22px 120px}.hero h1{font-size:42px}}
+</style>
+<section class="hero" id="top">
+  <div class="ph"></div>
+  <div class="hc">
+    <h1><span class="ln"><span>Quality Control.</span></span><span class="ln"><span>Our word is our bond.</span></span></h1>
+    <p class="sub" data-r>PMI delivers disciplined quality control from material receipt through final turnover, ensuring every project is executed safely, fully documented, and compliant with applicable codes, specifications, and client requirements.</p>
+    <div class="btns" data-r><a class="btn" href="#certs">Our certifications</a><a class="btn gh" href="https://antoniom265.sg-host.com/contact-us/">Request a Quote</a></div>
+    <div class="chips" data-r>
+      <span class="chip"><b>ASME</b> U &amp; S · <b>NBIC</b> R</span>
+      <span class="chip"><b>API</b> 510 / 570 / 653 inspectors</span>
+      <span class="chip"><b>AWS</b> CWI inspectors</span>
+      <span class="chip"><b>SSPC</b> QP1 &amp; QP3</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPLORE CARDS (Demo 2 cards, overlap the banner) ============ -->
+<style>
+.xp{position:relative;z-index:3;margin-top:-88px}
+.xg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.xg button{all:unset;cursor:pointer;position:relative;display:grid;grid-template-columns:64px 1fr;gap:4px 18px;align-items:center;background:#fff;padding:26px 26px 24px;box-shadow:0 18px 44px rgba(21,24,27,.16);overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.xg button::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.xg button:hover{transform:translateY(-6px);box-shadow:0 26px 54px rgba(21,24,27,.22)}
+.xg button:hover::before,.xg button:focus-visible::before{transform:none}
+.xg button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.xg .ri{grid-row:span 3;width:64px;height:64px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;color:var(--red);transition:.35s}
+.xg button:hover .ri{background:var(--red);color:#fff}
+.xg .ri svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.xg small{font:600 12px Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--red)}
+.xg h3{font-size:22px;text-transform:uppercase;letter-spacing:.6px}
+.xg span.o{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.xg span.o::after{content:"→";color:var(--red);transition:transform .3s}
+.xg button:hover span.o::after{transform:translateX(5px)}
+@media(max-width:900px){.xg{grid-template-columns:1fr}.xp{margin-top:-70px}}
+</style>
+<section class="xp">
+  <div class="wrap xg" id="xg"></div>
+</section>
+
+<!-- ============ QC vs QA ============ -->
+<style>
+.qc{padding:80px 0}
+.qc .grid{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(30px,5vw,70px);align-items:center}
+.qc h2{font-size:clamp(30px,3.6vw,44px)}
+.qc p{color:var(--mut);max-width:520px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vs article{padding:28px 26px;border:1px solid var(--line);background:#fff;position:relative;overflow:hidden}
+.vs .qa{background:var(--gray);color:var(--mut)}
+.vs .qa h3{color:#7b838b}
+.vs .qcx{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 22px 44px rgba(21,24,27,.22)}
+.vs .qcx::after{content:"";position:absolute;left:0;top:0;height:4px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform 1s .5s}
+.vs .qcx.in::after{transform:none}
+.vs h3{font-size:22px;text-transform:uppercase;margin-bottom:6px}
+.vs .k{font:600 12px Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;display:block}
+.vs .qcx .k{color:#ff6a55}
+.vs ul{list-style:none;padding:0;margin:0;font-size:15px}
+.vs li{padding:7px 0 7px 26px;position:relative;border-top:1px solid rgba(127,127,127,.18)}
+.vs li::before{content:"";position:absolute;left:2px;top:15px;width:10px;height:10px;border-radius:50%;border:2px solid currentColor;opacity:.5}
+.vs .qcx li::before{border:0;opacity:1;width:12px;height:7px;top:13px;border-left:2px solid #ff6a55;border-bottom:2px solid #ff6a55;transform:rotate(-45deg);border-radius:0}
+@media(max-width:900px){.qc .grid{grid-template-columns:1fr}}
+@media(max-width:560px){.vs{grid-template-columns:1fr}}
+</style>
+<section class="qc">
+  <div class="wrap grid">
+    <div data-r>
+      <p class="eb">Control, not just assurance</p>
+      <h2>Quality Assurance checks the system. Quality Control checks the work.</h2>
+      <div class="rule"></div>
+      <p>PMI is a Quality Control organization. Our certified inspectors are on the job verifying the work as it is built, at every hold point, before it moves forward. Quality isn't promised on paper and checked at the end; it is inspected, documented and released step by step.</p>
+    </div>
+    <div class="vs">
+      <article class="qa" data-r><span class="k">Quality Assurance</span><h3>Plans &amp; audits</h3>
+        <ul><li>Writes the plan</li><li>Audits the process</li><li>Reviews records after the fact</li></ul></article>
+      <article class="qcx" data-r><span class="k">Quality Control · PMI</span><h3>Inspects &amp; verifies</h3>
+        <ul><li>Certified inspectors in the field</li><li>Hold points released before work proceeds</li><li>Every inspection documented as it happens</li><li>Defects caught and corrected on the spot</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MISSION ============ -->
+<style>
+.mis{background:var(--gray);padding:80px 0}
+.mis .grid{display:grid;grid-template-columns:1.05fr 1.2fr;gap:clamp(30px,5vw,70px);align-items:center}
+.mis h2{font-size:clamp(30px,3.4vw,42px)}
+.mis p{color:var(--mut)}
+.pro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pro article{background:#fff;padding:30px 20px 26px;text-align:center;border:1px solid var(--line);transition:transform .35s,box-shadow .35s}
+.pro article:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(21,24,27,.1)}
+.ico{width:58px;height:58px;margin:0 auto 16px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;color:var(--red);transition:.35s}
+.pro article:hover .ico{background:var(--red);color:#fff}
+.ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pro h3{font-size:15px;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:8px}
+.pro p{font-size:14px;margin:0}
+.bond{font:700 20px/1.3 Oswald,sans-serif;letter-spacing:.5px;color:var(--ink);margin-top:20px}
+.bond span{color:var(--red)}
+@media(max-width:900px){.mis .grid{grid-template-columns:1fr}}
+@media(max-width:600px){.pro{grid-template-columns:1fr}}
+</style>
+<section class="mis">
+  <div class="wrap grid">
+    <div data-r>
+      <p class="eb">Our quality mission</p>
+      <h2>First-class workmanship on every project.</h2>
+      <div class="rule"></div>
+      <p>PMI's quality system builds a culture of continuous improvement in every employee, with procedures that direct work and workmanship toward quality and customer satisfaction.</p>
+      <p>It is built on a controlled Quality Manual, standardized operating procedures, comprehensive Inspection &amp; Test Plans (ITPs), documented inspections and a commitment to continuous improvement in every phase of every project.</p>
+      <p class="bond">That is the promise on every job. <span>Our word is our bond.</span></p>
+    </div>
+    <div class="pro">
+      <article data-r><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></div><h3>Top-class workmanship</h3><p>Executing with precision and holding ourselves to the highest standards.</p></article>
+      <article data-r><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><h3>A safe project</h3><p>Protecting our people, our partners and our communities.</p></article>
+      <article data-r><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><h3>A timely project</h3><p>Quality built in as we go, so rework doesn't cost you schedule.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<style>
+.prc{padding:80px 0}
+.prc .top{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:46px}
+.prc h2{font-size:clamp(28px,3.2vw,40px);text-transform:uppercase}
+.prc .top p{color:var(--mut);margin:0}
+.steps{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.track{position:absolute;left:calc(100%/12);right:calc(100%/12);top:31px;height:3px;background:var(--line)}
+.track i{position:absolute;inset:0;background:var(--red);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .2s linear}
+.steps button{all:unset;cursor:pointer;display:block;text-align:center;position:relative;padding:0 6px 10px;border-radius:2px}
+.steps button:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.dot{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#fff;border:3px solid var(--line);display:grid;place-items:center;color:var(--mut);transition:.45s;position:relative}
+.dot svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.steps li.lit .dot{border-color:var(--red);color:var(--red);box-shadow:0 0 0 7px rgba(224,48,30,.1)}
+.steps button:hover .dot{background:var(--red);color:#fff;border-color:var(--red);transform:scale(1.06)}
+.steps h3{font-size:16px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+.steps p{font-size:13.5px;color:var(--mut);margin:0 0 8px}
+.more{font:600 12px Oswald,sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--red)}
+.more::after{content:" +"}
+@media(max-width:1000px){.prc .top{grid-template-columns:1fr;gap:14px}.steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}.track{display:none}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.steps button{display:grid;grid-template-columns:64px 1fr;gap:0 16px;text-align:left}.dot{margin:0;grid-row:span 3}}
+</style>
+<section class="prc" id="program">
+  <div class="wrap">
+    <div class="top" data-r>
+      <div><p class="eb">Our quality program</p><h2>From material receipt to final turnover.</h2></div>
+      <p>A system built on discipline, traceability and continuous improvement. Tap any step to see how PMI controls it.</p>
+    </div>
+    <ol class="steps" id="steps"><div class="track"><i id="trk"></i></div></ol>
+  </div>
+</section>
+
+<!-- ============ FOUNDATION ============ -->
+<style>
+.fnd{padding:0 0 80px}
+.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fg button{all:unset;cursor:pointer;display:block;background:var(--gray);padding:26px 26px 22px;border-left:3px solid var(--red);transition:.3s}
+.fg button:hover{background:var(--ink);color:#fff;transform:translateY(-4px)}
+.fg button:hover p{color:#c9ced3}
+.fg button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.fg h3{font-size:18px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.fg p{font-size:14.5px;color:var(--mut);margin:0 0 12px;transition:color .3s}
+@media(max-width:860px){.fg{grid-template-columns:1fr}}
+</style>
+<section class="fnd">
+  <div class="wrap fg" id="fg"></div>
+</section>
+
+<!-- ============ CERTIFICATIONS ============ -->
+<style>
+.crt{background:var(--gray);padding:80px 0;text-align:center}
+.crt h2{font-size:clamp(30px,3.4vw,42px);text-transform:uppercase}
+.crt .rule{margin:18px auto 14px}
+.crt>.wrap>p{color:var(--mut);max-width:640px;margin:0 auto 44px}
+.cg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.cg button{all:unset;cursor:pointer;background:#fff;border:1px solid var(--line);padding:30px 14px 22px;text-align:center;transition:transform .35s,box-shadow .35s}
+.cg button:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(21,24,27,.12)}
+.cg button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.stamp{width:82px;height:82px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--red);outline:1px dashed var(--red);outline-offset:4px;display:grid;place-items:center;font:700 30px/1 Oswald,sans-serif;color:var(--red);opacity:0;transform:scale(1.7) rotate(-18deg)}
+.stamp.sm{font-size:19px;letter-spacing:.5px}
+.cg button.in .stamp{animation:stamp .55s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d,0s)}
+@keyframes stamp{60%{opacity:1;transform:scale(.92) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+.cg button:hover .stamp{background:var(--red);color:#fff}
+.cg h3{font-size:15px;letter-spacing:1.1px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.cg p{font-size:13.5px;color:var(--mut);margin:0 0 10px}
+@media(max-width:1100px){.cg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.cg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="crt" id="certs">
+  <div class="wrap">
+    <p class="eb" data-r>Certified to build, repair and inspect</p>
+    <h2 data-r>Certifications</h2>
+    <div class="rule"></div>
+    <p data-r>Code stamps held by the company and certifications held by the people who inspect the work.</p>
+    <div class="cg" id="cg"></div>
+  </div>
+</section>
+
+<!-- ============ WELDING ============ -->
+<style>
+.wld{padding:80px 0}
+.wld .grid{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(30px,5vw,70px);align-items:start}
+.wld h2{font-size:clamp(28px,3.2vw,40px)}
+.wld p{color:var(--mut)}
+.wg h3{font-size:14px;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 14px;color:var(--mut)}
+.wg+.wg{margin-top:30px}
+.tags{display:flex;flex-wrap:wrap;gap:10px}
+.tags span{border:1px solid var(--line);padding:11px 18px;font-weight:500;font-size:15px;background:#fff;transition:.3s}
+.tags span:hover{border-color:var(--red);color:var(--red)}
+.tags span b{font-family:Oswald,sans-serif;letter-spacing:.5px;margin-right:6px}
+@media(max-width:860px){.wld .grid{grid-template-columns:1fr}}
+</style>
+<section class="wld">
+  <div class="wrap grid">
+    <div data-r>
+      <p class="eb">Welding capabilities</p>
+      <h2>Metals and processes we weld.</h2>
+      <div class="rule"></div>
+      <p>Shop and field welding inspected by AWS Certified Welding Inspectors, with every weld traced from fit-up through final inspection and turnover.</p>
+    </div>
+    <div>
+      <div class="wg" data-r><h3>Metals</h3><div class="tags"><span>Carbon steel</span><span>Stainless steel</span><span>Nickel alloys</span><span>Chrome</span><span>Titanium</span><span>Aluminum</span></div></div>
+      <div class="wg" data-r><h3>Processes</h3><div class="tags"><span><b>SMAW</b>Stick</span><span><b>GMAW</b>MIG</span><span><b>GTAW</b>TIG</span><span><b>FCAW</b>Flux-core</span><span><b>SAW</b>Submerged arc</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATEMENT + VALUES ============ -->
+<style>
+.st{background:var(--ink);color:#fff;padding:clamp(40px,5vw,60px) 0}
+.st .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.st h2{font-size:clamp(20px,2.2vw,26px);text-transform:uppercase;border-left:4px solid var(--red);padding-left:20px;line-height:1.3}
+.st p{color:#b9bfc5;margin:0}
+.val{background:var(--gray);padding:44px 0;text-align:center}
+.val h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:4px;text-transform:uppercase}
+.val h2 span{display:inline-block;opacity:0;transform:translateY(20px);transition:.7s cubic-bezier(.2,.8,.2,1)}
+.val.in h2 span{opacity:1;transform:none}
+.val h2 span:nth-child(2){color:var(--red);transition-delay:.18s}.val h2 span:nth-child(3){transition-delay:.36s}
+@media(max-width:800px){.st .wrap{grid-template-columns:1fr;gap:18px}}
+</style>
+<section class="st">
+  <div class="wrap">
+    <h2 data-r>Quality isn't created during final inspection. It's built into every step of the work.</h2>
+    <p data-r>From planning to turnover, PMI delivers reliable, compliant, quality-driven results on every project, every time.</p>
+  </div>
+</section>
+<section class="val" id="val"><h2><span>People.</span> <span>Grit.</span> <span>Integrity.</span></h2></section>
+
+<!-- ============ FOOTER (matches live site) ============ -->
+<style>
+.ft{background:var(--ink);color:#b9bfc5;padding:60px 0 30px;font-size:14.5px}
+.ft .grid{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1.2fr;gap:30px}
+.ft img{height:96px}
+.ft h4{color:#fff;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px}
+.ft a{display:block;text-decoration:none;padding:4px 0;color:#b9bfc5}.ft a:hover{color:#fff}
+.ft .li{display:inline-flex;align-items:center;gap:10px;margin-top:16px}
+.ft .li i{width:26px;height:26px;background:var(--red);display:grid;place-items:center;color:#fff;font:700 13px Inter,sans-serif;font-style:normal}
+.ft .cp{border-top:1px solid #2a2f34;margin-top:40px;padding-top:22px;font-size:13px}
+@media(max-width:860px){.ft .grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.ft .grid{grid-template-columns:1fr}}
+</style>
+<footer class="ft">
+  <div class="wrap">
+    <div class="grid">
+      <div><img src="../assets/pmi-logo.png" alt="PMI"><br><a class="li" href="https://www.linkedin.com/company/palacios-marine-&-industrial"><i>in</i>Follow PMI on LinkedIn</a></div>
+      <div><h4>Quick links</h4><a href="https://antoniom265.sg-host.com/">Home</a><a href="https://antoniom265.sg-host.com/about-pmi/">About PMI</a><a href="https://antoniom265.sg-host.com/services-2/">Services</a><a href="https://antoniom265.sg-host.com/safety/">Safety</a><a href="#top">Quality</a><a href="https://antoniom265.sg-host.com/careers/">Careers</a><a href="https://antoniom265.sg-host.com/contact-us/">Contact</a></div>
+      <div><h4>Services</h4><a href="https://antoniom265.sg-host.com/services-2/mechanical/">Mechanical</a><a href="https://antoniom265.sg-host.com/services-2/soft-craft/">Soft Craft</a><a href="https://antoniom265.sg-host.com/services-2/shop-services/">Shop Services</a><a href="https://antoniom265.sg-host.com/services-2/civil/">Heavy Civil</a><a href="https://antoniom265.sg-host.com/services-2/industrial-cleaning-tank-services/">Industrial Cleaning &amp; Tank Services</a><a href="https://antoniom265.sg-host.com/services-2/pipeline/">Pipeline</a><a href="https://antoniom265.sg-host.com/services-2/facility-services/">Facility Services</a><a href="https://antoniom265.sg-host.com/services-2/railcar-repair/">Railcar Repair</a></div>
+      <div><h4>Contact us</h4><p style="margin:0 0 14px">2392 State Hwy 35 N<br>Port Lavaca, TX 77979</p><a href="tel:3618935390">361-893-5390</a><a href="mailto:bids@palaciosmarineindustrial.com">bids@palaciosmarineindustrial.com</a></div>
+    </div>
+    <div class="cp">© 2026 PMI. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- ============ SLIDE-IN CARD (Demo 2 style, drawing line diagrams) ============ -->
+<style>
+.cd{position:fixed;inset:0;z-index:100;visibility:hidden;transition:visibility 0s .8s}
+.cd.open{visibility:visible;transition:none}
+.cd .bg{position:absolute;inset:0;background:rgba(14,16,18,.55);backdrop-filter:blur(4px);opacity:0;transition:opacity .5s}
+.cd.open .bg{opacity:1}
+.cd .pn{position:absolute;top:14px;right:14px;bottom:14px;width:min(760px,calc(100vw - 80px));background:#fff;box-shadow:0 30px 90px rgba(17,19,22,.35);transform:translateX(calc(100% + 90px));transition:transform .8s cubic-bezier(.2,.8,.2,1);border-top:4px solid var(--red)}
+.cd.open .pn{transform:none}
+.cd .x{position:absolute;left:-52px;top:50%;width:40px;height:40px;margin-top:-20px;border:0;background:var(--ink);color:#fff;font:300 26px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(17,19,22,.25);transition:background .25s}
+.cd .x:hover{background:var(--red)}
+.cd .bd{height:100%;overflow-y:auto;padding:50px clamp(22px,5vw,64px) 40px;overscroll-behavior:contain}
+.cd .eb{margin-bottom:10px}
+.cd h3{font-size:clamp(34px,4.6vw,56px);line-height:1;text-transform:uppercase;margin-bottom:18px}
+.cd p{color:#3e454c;line-height:1.7;margin:0 0 16px}
+.cd p.bond{font:700 20px/1.3 Oswald,sans-serif;color:var(--ink)}.cd p.bond span{color:var(--red)}
+.dia{width:100%;height:auto;margin:6px 0 22px;overflow:visible;display:block}
+.dia .br{fill:none;stroke:var(--red);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1}
+.dia rect{fill:#fff;stroke:rgba(17,19,22,.22);stroke-width:1;opacity:0}
+.dia text{font:500 15px Inter,system-ui,sans-serif;fill:var(--ink);opacity:0}
+.dia .ic{fill:none;stroke:var(--red);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cd.go .dia .br{animation:draw 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.35s + var(--i) * .14s)}
+.cd.go .dia rect,.cd.go .dia text,.cd.go .dia .ic{animation:fade .7s forwards;animation-delay:calc(.7s + var(--i) * .14s)}
+.cd.go .rv{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--i,0) * .08s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.gp{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:18px 0 10px}
+.gp>div{padding:18px 18px 12px;background:var(--gray);border-top:3px solid var(--red);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.gp h4{font-size:20px;text-transform:uppercase;letter-spacing:.6px;margin:0 0 8px}
+.gp ul{margin:0;padding:0;list-style:none}
+.gp li{padding:7px 0 7px 18px;position:relative;font-size:15px;border-bottom:1px solid var(--line)}
+.gp li:last-child{border-bottom:0}
+.gp li::before{content:"";position:absolute;left:1px;top:15px;width:6px;height:6px;background:var(--red);transform:rotate(45deg)}
+.cd .nv{display:flex;justify-content:space-between;gap:10px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.cd .nv button{all:unset;cursor:pointer;font:600 13px Oswald,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);padding:10px 0}
+.cd .nv button:hover{color:var(--red)}
+@media(max-width:700px){.cd .pn{top:0;right:0;bottom:0;width:100vw;border-top-width:3px}.cd .x{left:auto;right:12px;top:12px;margin:0;z-index:2}.dia text{font-size:14px}}
+</style>
+<div class="cd" id="cd" role="dialog" aria-modal="true" aria-labelledby="cdt">
+  <div class="bg" data-close></div>
+  <div class="pn"><button class="x" data-close aria-label="Close">×</button>
+    <div class="bd" id="cdb"></div></div>
+</div>
+
+<script>
+{
+const I={
+ plan:'<path d="M9 3h6v3H9z"/><path d="M7 4H5v17h14V4h-2"/><path d="M8 11h8M8 15h5"/>',
+ box:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
+ weld:'<path d="M4 20l7-7"/><path d="M14 4l6 6-4 1-3-3z"/><path d="M17 15l1.5 1.5M19 13l2 .5M15 17l.5 2"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ gauge:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1.4"/>',
+ doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13l2 2 4-4"/>',
+ qual:'<path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 13.5L7 22l5-3 5 3-1.5-8.5M9.5 9l2 2 3.5-3.5"/>',
+ star:'<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/>',
+ mech:'<path d="M3 16h7a3 3 0 0 0 3-3V8a3 3 0 0 1 3-3h5M3 13v6M21 2v6"/>',
+ book:'<path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7"/><path d="M20 4v14h-7"/>',
+ code:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>',
+ loop:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+const esc=t=>t;
+
+/* Demo 2 line diagram: icon -> branches that draw themselves -> one box per item */
+function diagram(icon,items){
+  const n=innerWidth<640,X0=n?52:92,BX=n?24:38,RX=n?96:190,RW=n?354:490,VW=n?460:700;
+  const rh=62,H=Math.max(items.length*rh,150),mid=H/2;let s=`<svg class="dia" viewBox="0 0 ${VW} ${H}" style="max-width:${VW}px">`;
+  s+=`<g class="ic" style="--i:0" transform="translate(${n?6:18} ${mid-(n?20:30)}) scale(${n?1.7:2.5})">${I[icon]}</g>`;
+  items.forEach((t,i)=>{const y=rh*i+rh/2,up=y<mid,flat=Math.abs(y-mid)<1;
+    const d=flat?`M${X0} ${mid}H${RX}`:`M${X0} ${mid}H${X0+BX}a12 12 0 0 ${up?0:1} 12 ${up?-12:12}V${up?y+12:y-12}a12 12 0 0 ${up?1:0} 12 ${up?-12:12}H${RX}`;
+    s+=`<path class="br" style="--i:${i+1}" pathLength="1" d="${d}"/><rect style="--i:${i+1}" x="${RX}" y="${y-22}" width="${RW}" height="44" rx="6"/><text style="--i:${i+1}" x="${RX+14}" y="${y+5}">${t}</text>`});
+  return s+'</svg>';
+}
+const head=(eb,t)=>`<p class="eb rv">${eb}</p><h3 class="rv" id="cdt" style="--i:1">${t}</h3>`;
+const P=(t,i=2)=>`<p class="rv" style="--i:${i}">${t}</p>`;
+const groups=g=>`<div class="gp">${g.map(([h,a],k)=>`<div class="rv" style="--i:${k+2}"><h4>${h}</h4><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
+
+/* ---------- content (live site, Demo 2 and PMI brochure copy) ---------- */
+const CERT_ALL=['ASME “U” Certified (Pressure Vessels)','ASME “S” Certified (Power Boilers)','NBIC “R” Certified (Repairs &amp; Alterations)','API 510, 570 and 653 inspection personnel','AWS CWI inspection personnel','SSPC-QP 1: field-applied protective coatings','SSPC-QP 3: shop-applied protective coatings'];
+const XP=[
+ {ic:'qual',k:'Quality',t:'Certifications',o:'Certified to build and repair',
+  html:()=>head('Certifications','Certified to build and repair')+diagram('qual',CERT_ALL)+P('Code stamps held by the company, and certifications held by the people who inspect the work.',3)},
+ {ic:'mech',k:'Quality',t:'Welding capabilities',o:'Metals and processes',
+  html:()=>head('Welding capabilities','Metals and processes')+P('Shop and field welding inspected by AWS Certified Welding Inspectors, with welds traced from fit-up through final inspection and turnover.')+groups([['Metals',['Carbon steel','Stainless steel','Nickel alloys','Chrome','Titanium','Aluminum']],['Processes',['SMAW (stick)','GMAW (MIG)','GTAW (TIG)','FCAW (flux-core)','SAW (submerged arc)']]])},
+ {ic:'star',k:'Quality',t:'Quality mission',o:'First-class workmanship',
+  html:()=>head('Our quality mission','First-class workmanship')+P('PMI’s quality system builds a culture of continuous improvement in every employee, with procedures that direct work and workmanship toward quality and customer satisfaction.')+diagram('qual',['Top-class workmanship','A safe project','A timely project'])+`<p class="bond rv" style="--i:4">That is the promise on every job. <span>Our word is our bond.</span></p>`}];
+
+const STEPS=[
+ {t:'Plan',ic:'plan',s:'ITPs built up front',h:'Plan the inspections',sub:'Inspection &amp; Test Plans',p:'Before work starts, comprehensive, standardized Inspection &amp; Test Plans (ITPs) define what gets inspected, when and how.',l:['Hold points identified up front','Inspection requirements defined for each activity','Verification methods agreed before work begins','Client specifications and codes built into the plan']},
+ {t:'Receive',ic:'box',s:'Material traceability',h:'Receive &amp; trace material',sub:'Material traceability',p:'Traceability starts the moment material arrives on site or in the shop.',l:['Materials verified at receipt','Traceability kept from receipt through completion','Records tied to the work they go into']},
+ {t:'Build',ic:'weld',s:'Welds tracked &amp; traced',h:'Build to the procedure',sub:'Controlled execution',p:'Work is performed under standardized operating procedures that give a consistent framework for planning, executing and verifying critical quality activities.',l:['Work follows controlled procedures','Welds tracked and traced','Hold points released before work proceeds']},
+ {t:'Inspect',ic:'eye',s:'Certified inspectors',h:'Inspect at every hold point',sub:'Quality Control in the field',p:'This is where Quality Control lives. Certified inspectors verify the work as it is built and document every inspection.',l:['AWS Certified Welding Inspectors (CWI)','API 510 / 570 / 653 certified inspectors','Every inspection documented','Issues caught and corrected before work moves on']},
+ {t:'Test',ic:'gauge',s:'Testing documented',h:'Test &amp; verify',sub:'Testing activities',p:'Testing activities are planned in the ITP, witnessed as required and recorded as part of the project record.',l:['Testing per the ITP and client requirements','Results documented and traceable','Verified before turnover']},
+ {t:'Turn over',ic:'doc',s:'Complete packages',h:'Turn over a complete package',sub:'Turnover &amp; documentation control',p:'Complete, accurate documentation packages are delivered for seamless turnover and future maintenance.',l:['Materials, welds, inspections and testing traced','Organized for seamless turnover','A record your team can use for future maintenance']}];
+const FND=[
+ {t:'Quality Manual &amp; SOPs',ic:'book',s:'A controlled foundation',h:'Quality Manual &amp; SOPs',sub:'The foundation',p:'PMI’s quality system is built on a controlled Quality Manual and standardized operating procedures.',l:['Controlled Quality Manual','Standardized operating procedures','One framework to plan, execute, verify and document']},
+ {t:'Code &amp; spec compliance',ic:'code',s:'Meet or exceed requirements',h:'Code &amp; spec compliance',sub:'Compliance',p:'Every project is executed to meet or exceed client requirements, applicable codes and regulatory standards.',l:['Client specifications','Applicable codes and standards','Regulatory requirements']},
+ {t:'Continuous improvement',ic:'loop',s:'Better on every job',h:'Continuous improvement',sub:'A culture, not a slogan',p:'PMI’s quality system builds a culture of continuous improvement in every employee, with procedures that direct work and workmanship toward quality and customer satisfaction.',l:['Lessons carried from job to job','Procedures refined as we grow','Customer satisfaction as the measure']}];
+const CERTS=[
+ {k:'U',ic:'qual',t:'ASME “U” Stamp',s:'Pressure vessels',h:'ASME “U” Stamp',sub:'ASME Section VIII, Division 1',p:'Authorizes PMI to manufacture pressure vessels to ASME Section VIII, Division 1.',l:['Pressure vessel fabrication','Code-stamped and documented']},
+ {k:'S',ic:'qual',t:'ASME “S” Stamp',s:'Power boilers &amp; boiler piping',h:'ASME “S” Stamp',sub:'ASME Section I',p:'Authorizes PMI to fabricate power boilers and boiler piping to ASME Section I.',l:['Boiler piping fabrication','Code-stamped and documented']},
+ {k:'R',ic:'qual',t:'NBIC “R” Stamp',s:'Repairs &amp; alterations',h:'NBIC “R” Stamp',sub:'National Board Inspection Code',p:'Authorizes PMI to perform repairs and alterations to pressure-retaining items under the National Board Inspection Code.',l:['Repairs to pressure vessels','Alterations to pressure vessels','Documented per the NBIC']},
+ {k:'CWI',ic:'eye',t:'AWS certified personnel',s:'Certified Welding Inspectors',h:'AWS CWI',sub:'Welding inspection',p:'PMI welding is inspected by AWS Certified Welding Inspectors (CWI).',l:['Welding inspection in shop and field','Inspections documented and traceable']},
+ {k:'API',ic:'eye',t:'API inspection personnel',s:'API 510 / 570 / 653',h:'API inspectors',sub:'In-service inspection',p:'PMI inspection personnel are certified to API 510, 570 and 653.',l:['API 510 – pressure vessels','API 570 – piping','API 653 – aboveground storage tanks']},
+ {k:'QP',ic:'qual',t:'SSPC QP1 &amp; QP3',s:'Protective coatings',h:'SSPC QP1 &amp; QP3',sub:'Protective coatings',p:'SSPC qualifications for the application of protective coatings in the field and in the shop.',l:['QP1 – field-applied protective coatings','QP3 – shop-applied protective coatings']}];
+const std=x=>head(x.sub,x.h)+P(x.p)+diagram(x.ic,x.l);
+
+/* ---------- render cards on the page ---------- */
+document.getElementById('xg').innerHTML=XP.map((x,i)=>`<button data-r data-g="x" data-i="${i}" style="transition-delay:${.5+i*.12}s"><span class="ri">${svg(x.ic)}</span><small>${x.k}</small><h3>${x.t}</h3><span class="o">${x.o}</span></button>`).join('');
+const stepsEl=document.getElementById('steps');
+stepsEl.insertAdjacentHTML('beforeend',STEPS.map((x,i)=>`<li data-r style="transition-delay:${i*.08}s"><button data-g="s" data-i="${i}"><div class="dot">${svg(x.ic)}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button></li>`).join(''));
+document.getElementById('fg').innerHTML=FND.map((x,i)=>`<button data-r data-g="f" data-i="${i}" style="transition-delay:${i*.08}s"><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
+document.getElementById('cg').innerHTML=CERTS.map((x,i)=>`<button data-g="c" data-i="${i}" style="--d:${i*.12}s"><div class="stamp${x.k.length>1?' sm':''}">${x.k}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('[data-r],.rule,#cg button,#val,.qcx').forEach(el=>io.observe(el));
+
+/* process line fills as you scroll */
+const trk=document.getElementById('trk'),lis=[...stepsEl.querySelectorAll('li')];
+const onScroll=()=>{const r=stepsEl.getBoundingClientRect(),vh=innerHeight;const p=Math.min(1,Math.max(0,(vh*.85-r.top)/(vh*.55)));
+  trk.style.setProperty('--p',p);lis.forEach((li,i)=>li.classList.toggle('lit',p>0&&p>=i/(lis.length-1)-.01))};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+document.getElementById('mb').addEventListener('click',()=>document.getElementById('nav').classList.toggle('open'));
+
+/* slide-in card */
+const cd=document.getElementById('cd'),cdb=document.getElementById('cdb'),SETS={x:XP,s:STEPS,f:FND,c:CERTS};
+let cur=null,last=null;
+const show=(g,i)=>{const L=SETS[g];i=(i+L.length)%L.length;cur={g,i};const x=L[i];
+  cdb.innerHTML=(x.html?x.html():std(x))+(L.length>1?`<div class="nv"><button data-nav="-1">← ${L[(i-1+L.length)%L.length].t}</button><button data-nav="1">${L[(i+1)%L.length].t} →</button></div>`:'');
+  cdb.scrollTop=0;cd.classList.remove('go');void cd.offsetWidth;cd.classList.add('go')};
+const open=(g,i,btn)=>{last=btn;show(g,i);cd.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>cd.querySelector('.x').focus({preventScroll:true}),50)};
+const close=()=>{cd.classList.remove('open');document.body.style.overflow='';last&&last.focus({preventScroll:true})};
+document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){show(cur.g,cur.i+ +n.dataset.nav);return}
+  const b=e.target.closest('[data-g]');if(b){open(b.dataset.g,+b.dataset.i,b);return}if(e.target.closest('[data-close]'))close()});
+addEventListener('keydown',e=>{if(!cd.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(cur.g,cur.i+1);if(e.key==='ArrowLeft')show(cur.g,cur.i-1)});
+}
+</script>
+</body>
+</html>
