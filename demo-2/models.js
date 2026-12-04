@@ -114,15 +114,15 @@ function figure(m, J, suit = 0, w = 1.25) {
   const hip0 = BJ.Hips, sh0 = BJ.LeftArm.clone().add(BJ.RightArm).multiplyScalar(0.5), hip1 = P.hipA.clone().add(P.hipB).multiplyScalar(0.5), sh1 = P.shA.clone().add(P.shB).multiplyScalar(0.5);
   // torso: hips to shoulders, then turned about the spine so the shoulder line matches the pose
   const up1 = sh1.clone().sub(hip1).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(sh0.clone().sub(hip0).normalize(), up1), l0 = new THREE.Vector3(1, 0, 0).applyQuaternion(q0), l1 = P.shA.clone().sub(P.shB); l1.addScaledVector(up1, -l1.dot(up1)).normalize(); l0.addScaledVector(up1, -l0.dot(up1)).normalize();
-  const tw = Math.atan2(new THREE.Vector3().crossVectors(l0, l1).dot(up1), l0.dot(l1)), torso = bone(hip0, sh0, hip1, sh1, 1.13, tw), tmp = new THREE.Vector3();
+  const tw = Math.atan2(new THREE.Vector3().crossVectors(l0, l1).dot(up1), l0.dot(l1)), torso = bone(hip0, sh0, hip1, sh1, 1.05, tw), tmp = new THREE.Vector3();
   const hq = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(J.tilt || [0, 0, 0]))), headT = (p, out) => out.copy(p).sub(BHEAD).applyQuaternion(hq).add(P.head);
   const neck1 = torso(BJ.Neck, new THREE.Vector3()).clone();
-  const footT = (rest, f1) => { const r0 = rest.clone(), sc = new THREE.Vector3(1.22, 1.15, 1.18); return (p, out) => out.copy(p).sub(r0).multiply(sc).add(f1); };
-  const armUA = bone(BJ.LeftArm, BJ.LeftForeArm, P.shA, P.elA, 1.32), armLA = bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.28), armUB = bone(BJ.RightArm, BJ.RightForeArm, P.shB, P.elB, 1.32), armLB = bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.28);
+  const footT = (rest, f1) => { const r0 = rest.clone(), sc = new THREE.Vector3(1.12, 1.1, 1.1); return (p, out) => out.copy(p).sub(r0).multiply(sc).add(f1); };
+  const armUA = bone(BJ.LeftArm, BJ.LeftForeArm, P.shA, P.elA, 1.12), armLA = bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.1), armUB = bone(BJ.RightArm, BJ.RightForeArm, P.shB, P.elB, 1.12), armLB = bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.1);
   const T = [torso, torso, bone(BJ.Neck, BHEAD, neck1, P.head, 1.1), headT,
-    armUA, armLA, bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.12), armUB, armLB, bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.12),
-    bone(BJ.LeftUpLeg, BJ.LeftLeg, P.hipA, P.kneeA, 1.24), bone(BJ.LeftLeg, BJ.LeftFoot, P.kneeA, P.footA, 1.3), footT(BJ.LeftFoot, P.footA),
-    bone(BJ.RightUpLeg, BJ.RightLeg, P.hipB, P.kneeB, 1.24), bone(BJ.RightLeg, BJ.RightFoot, P.kneeB, P.footB, 1.3), footT(BJ.RightFoot, P.footB)];
+    armUA, armLA, bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.0), armUB, armLB, bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.0),
+    bone(BJ.LeftUpLeg, BJ.LeftLeg, P.hipA, P.kneeA, 1.1), bone(BJ.LeftLeg, BJ.LeftFoot, P.kneeA, P.footA, 1.14), footT(BJ.LeftFoot, P.footA),
+    bone(BJ.RightUpLeg, BJ.RightLeg, P.hipB, P.kneeB, 1.1), bone(BJ.RightLeg, BJ.RightFoot, P.kneeB, P.footB, 1.14), footT(BJ.RightFoot, P.footB)];
   const n = BODY.v.length / 3, pos = new Float32Array(n * 3), v = new THREE.Vector3(), o = new THREE.Vector3(), acc = new THREE.Vector3();
   for (let i = 0; i < n; i++) { v.set(BODY.v[i * 3], BODY.v[i * 3 + 1], BODY.v[i * 3 + 2]).multiplyScalar(FH); acc.set(0, 0, 0); for (let c = 0; c < 3; c++) { const wt = BODY.w[i * 3 + c]; if (wt) acc.addScaledVector(T[BODY.g[i * 3 + c]](v, o), wt); } pos[i * 3] = acc.x; pos[i * 3 + 1] = acc.y; pos[i * 3 + 2] = acc.z; }
   // skin (head, hands) stays ink; everything else takes the coverall colour
@@ -134,8 +134,8 @@ function person(m, p, ry = 0, s = 0.27, weld = false) {
   m.push(p, [0, ry, 0], s);
   const J = weld ? { ...STAND, kneeL: [-0.12, 0.5, 0.1], footL: [-0.13, 0.07, 0.12], footR: [0.14, 0.07, -0.12], elL: [-0.24, 1.2, 0.2], hdL: [-0.1, 1.12, 0.42], elR: [0.24, 1.2, 0.2], hdR: [0.08, 1.15, 0.45], head: [0, 1.6, 0.07], tilt: [0.35, 0, 0] } : STAND;
   figure(m, J, 0, 1.2);
-  if (weld) { rod(m, [0.08, 1.15, 0.45], [0.02, 1.0, 0.82], 0.014, { w: 4 }); m.push(J.head, J.tilt); m.add(box(0.2, 0.26, 0.06), { p: [0, -0.03, 0.11], e: 3, w: 2.1 }); m.add(box(0.13, 0.05, 0.02), { p: [0, 0.0, 0.145], e: 2, w: 1 }); m.pop(); }      // stinger and welding hood
-  m.push(J.head, J.tilt || [0, 0, 0]); m.add(dome(0.124), { p: [0, 0.035, 0], s: [1, 0.9, 1.12], w: 2 }).add(ring(0.118, 0.15), { p: [0, 0.035, 0.03], r: UP, s: [1, 1.28, 1], w: 2 }); m.pop();      // hard hat
+  if (weld) { rod(m, [0.08, 1.15, 0.45], [0.02, 1.0, 0.82], 0.014, { w: 4 }); m.push(J.head, J.tilt); m.add(rbox(0.19, 0.25, 0.07, 0.05), { p: [0, -0.05, 0.16], e: 3, w: 2.1 }); m.add(box(0.11, 0.045, 0.02), { p: [0, -0.01, 0.2], e: 2, w: 1.5 }); m.pop(); }      // stinger and welding hood
+  m.push(J.head, J.tilt || [0, 0, 0]); hardhat(m, 2.4); m.pop();
   return m.pop();
 }
 function cloud(m, c, r, w, t = 1, sc = [1, 1, 1]) { return m.add(sph(r), { p: c, s: sc, w: w * 0.12, t }).add(sph(r * 0.4), { p: c, s: sc, w: w * 0.5, t }); }
@@ -201,6 +201,123 @@ function refinery() {
   return { m, hot: { enter: [2.2, 0.2, 0], a: [-0.25, 2.25, 0], b: [-2.2, -0.2, 0], c: [2.2, -1.2, 0.3] } };
 }
 
+/* ---------- shared, more lifelike parts: hard hat, wheels, road-truck front end, engine-driven welder ---------- */
+function rbox(w, h, d, r = Math.min(w, h) * 0.18) {      // box with rounded long edges (rounded rectangle in x-y, extruded along z)
+  const s = new THREE.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -PI / 2, 0, false); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, PI / 2, false); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, PI / 2, PI, false); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, PI, PI * 1.5, false);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -d / 2); return g;
+}
+// hard hat fitted to the real head (head frame: origin at the middle of the skull, +z is the face): shell, rain-gutter rim, front peak, top ribs
+function hardhat(m, w = 3) {
+  const c = [0, 0.03, 0.05], rx = 0.098, ry = 0.082, rz = 0.122;
+  m.add(dome(1), { p: c, s: [rx, ry, rz], w });
+  m.add(ring(1, 1.09), { p: c, r: UP, s: [rx, rz, 1], w: w * 1.2 });
+  m.add(new THREE.RingGeometry(1.0, 1.36, 20, 1, -PI / 2 - 0.85, 1.7), { p: [c[0], c[1] - 0.004, c[2]], r: [-PI / 2 + 0.1, 0, 0], s: [rx, rz, 1], w: w * 1.2 });
+  [-0.3, 0, 0.3].forEach(o => { const q = []; for (let k = 0; k <= 12; k++) { const a = 0.25 + k / 12 * (PI - 0.5); q.push([o * rx * Math.sin(a) + 0, c[1] + Math.sin(a) * ry * (1.02 - Math.abs(o) * 0.12), c[2] + Math.cos(a) * rz * 1.01]); } m.poly(q, 2); });
+}
+// road wheel, axle along z: rounded tyre, rim well, hub and lug nuts, tread bars
+function wheel(m, c, r, w) {
+  const t = [[r * 0.62, -w / 2], [r * 0.88, -w / 2], [r * 0.985, -w * 0.38], [r, -w * 0.2], [r, w * 0.2], [r * 0.985, w * 0.38], [r * 0.88, w / 2], [r * 0.62, w / 2]].map(q => new THREE.Vector2(q[0], q[1]));
+  m.add(new THREE.LatheGeometry(t, 28), { p: c, r: [PI / 2, 0, 0], w: 1.3 });
+  [-1, 1].forEach(sg => { const z = c[2] + sg * w * 0.42; m.add(new THREE.RingGeometry(r * 0.3, r * 0.62, 20), { p: [c[0], c[1], z], w: 1.4 }); m.add(new THREE.CircleGeometry(r * 0.16, 12), { p: [c[0], c[1], z + sg * w * 0.06], w: 2 }); for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; m.add(new THREE.CircleGeometry(r * 0.035, 6), { p: [c[0] + Math.cos(a) * r * 0.24, c[1] + Math.sin(a) * r * 0.24, z + sg * w * 0.03], w: 3 }); } });
+  for (let k = 0; k < 26; k++) { const a = k / 26 * PI * 2; m.line([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, c[2] - w * 0.3], [c[0] + Math.cos(a + 0.09) * r, c[1] + Math.sin(a + 0.09) * r, c[2] + w * 0.3], 0.5); }
+}
+// conventional (hooded) heavy truck front end facing +x. k = scene units per metre; x = 0 at the front bumper. Returns the cab's back x.
+function truckFront(m, g, k) {
+  const P = (x, y, z) => [x * k, g + y * k, z * k], pl = (pts, w, closed = true) => m.poly(pts.map(q => P(...q)), w, closed);
+  [-0.42, 0.42].forEach(z => m.add(box(9.0 * k, 0.28 * k, 0.09 * k), { p: P(-4.6, 0.98, z), e: 1.5, w: 0.8 }));      // frame rails (trimmed by the body built on top)
+  m.add(rbox(0.3 * k, 0.34 * k, 2.42 * k), { p: P(0, 0.72, 0), e: 2, w: 1.2 });      // bumper
+  m.add(extr([[-0.12, 0.92], [-0.1, 1.5], [-0.5, 1.66], [-1.9, 1.98], [-1.9, 0.92]].map(q => [q[0] * k, g + q[1] * k]), 1.86 * k), { e: 2.5, w: 0.9 });      // hood
+  m.add(extr([[-1.86, 0.92], [-1.86, 1.98], [-2.22, 2.74], [-2.5, 2.8], [-3.5, 2.8], [-3.6, 2.7], [-3.6, 0.92]].map(q => [q[0] * k, g + q[1] * k]), 2.3 * k), { e: 2.5, w: 0.9 });      // cab
+  for (let z = -0.6; z <= 0.61; z += 0.15) m.line(P(-0.095, 0.86, z), P(-0.095, 1.46, z), 1.2); pl([[-0.095, 0.84, -0.66], [-0.095, 0.84, 0.66], [-0.095, 1.48, 0.66], [-0.095, 1.48, -0.66]], 2);      // grille
+  [-0.82, 0.82].forEach(z => { m.add(new THREE.CircleGeometry(0.13 * k, 12), { p: P(-0.1, 1.2, z), r: [0, PI / 2, 0], w: 3 }); m.add(new THREE.CylinderGeometry(0.72 * k, 0.72 * k, 0.5 * k, 18, 1, true, PI * 0.5 - 1.25, 2.5), { p: P(-1.0, 0.62, z * 1.24), r: [PI / 2, 0, 0], w: 1.2, e: 1.5 }); });      // headlights, front fenders
+  pl([[-1.9, 2.02, -1.05], [-1.9, 2.02, 1.05], [-2.2, 2.66, 1.05], [-2.2, 2.66, -1.05]], 2.5);      // windscreen
+  [-1.155, 1.155].forEach(z => { pl([[-2.02, 2.02, z], [-2.3, 2.66, z], [-3.45, 2.66, z], [-3.45, 2.02, z]], 2); pl([[-2.0, 1.02, z], [-2.0, 1.98, z], [-2.3, 2.7, z], [-3.08, 2.7, z], [-3.08, 1.02, z]], 1.2);      // side glass, door
+    m.line(P(-2.0, 2.35, z), P(-1.9, 2.35, z * 1.22), 1.5); m.add(box(0.06 * k, 0.42 * k, 0.2 * k), { p: P(-1.9, 2.3, z * 1.24), e: 2, w: 1.5 });      // mirror
+    m.add(cyl(0.3 * k, 1.1 * k, 16), { p: P(-2.75, 0.7, z * 0.93), r: AX, w: 1 }); [-3.1, -2.4].forEach(x => m.add(tor(0.305 * k, 0.012 * k), { p: P(x, 0.7, z * 0.93), r: [0, PI / 2, 0], w: 2 }));      // fuel tank with straps
+    [0.45, 0.72].forEach(y => m.add(box(0.5 * k, 0.03 * k, 0.22 * k), { p: P(-1.95, y, z * 1.02), e: 1.5, w: 1.5 })); });      // steps
+  m.add(cyl(0.085 * k, 2.3 * k, 10), { p: P(-3.78, 2.35, 1.0), w: 1.3 }).add(cyl(0.13 * k, 0.9 * k, 12), { p: P(-3.78, 1.75, 1.0), w: 1.2 });      // exhaust stack and muffler
+  [-0.5, 0, 0.5].forEach(z => m.add(sph(0.05 * k), { p: P(-2.7, 2.84, z), w: 3 }));      // clearance lights
+  [-1.02, 1.02].forEach(z => wheel(m, P(-1.0, 0.52, z), 0.52 * k, 0.32 * k));
+  return -3.6;
+}
+// engine-driven welding machine on a skid: long hood with rounded top, control panel with dials and output studs, exhaust, lifting eye, coiled leads
+function welderMachine(m, p, ry = 0, s = 1) {
+  m.push(p, [0, ry, 0], s);
+  [-0.11, 0.11].forEach(z => m.add(box(0.5, 0.035, 0.035), { p: [0, 0.018, z], e: 2, w: 1.5 }));
+  m.add(rbox(0.26, 0.26, 0.44, 0.07), { p: [0, 0.17, 0], r: [0, PI / 2, 0], e: 2, w: 0.9 });
+  for (let x = -0.13; x <= 0.09; x += 0.03) [-0.132, 0.132].forEach(z => m.line([x, 0.1, z], [x, 0.2, z], 1.2));      // louvres
+  m.poly([[0.222, 0.06, -0.11], [0.222, 0.06, 0.11], [0.222, 0.27, 0.11], [0.222, 0.27, -0.11]], 2.5, true);      // control panel
+  [[0.2, -0.05, 0.04], [0.2, 0.05, 0.04], [0.14, 0, 0.022]].forEach(([y, z, r]) => m.add(new THREE.RingGeometry(r * 0.5, r, 14), { p: [0.224, y, z], r: [0, PI / 2, 0], w: 3 }));
+  [-0.06, 0.06].forEach(z => m.add(cyl(0.014, 0.03, 8), { p: [0.235, 0.09, z], r: AX, w: 4 }));      // output studs
+  m.add(cyl(0.016, 0.14, 8), { p: [-0.1, 0.36, 0.05], w: 2.5 }).add(cyl(0.024, 0.006, 8), { p: [-0.1, 0.44, 0.05], r: [0.5, 0, 0], w: 3 });      // exhaust with rain cap
+  m.add(tor(0.025, 0.006), { p: [0.02, 0.325, 0], w: 3 }).add(cyl(0.022, 0.02, 10), { p: [0.13, 0.31, -0.05], w: 3 });      // lifting eye, fuel cap
+  [0.1, -0.02].forEach(x => { for (let k = 0; k < 4; k++) m.add(tor(0.05 + k * 0.006, 0.006), { p: [x, 0.17, 0.136 + k * 0.004], w: 2 }); });      // coiled leads
+  return m.pop();
+}
+// hydraulic excavator. Origin under the slew centre on the ground; tracks run along x; boom reaches toward +x. 1 unit is about 2.7 m.
+function excavator(m, g) {
+  const cylr = (a, b, r) => { const mid = a.map((v, i) => v + (b[i] - v) * 0.58); rod(m, a, mid, r, { w: 1.6 }); rod(m, mid, b, r * 0.5, { w: 2.5 }); m.add(sph(r * 1.1), { p: a, w: 2 }).add(sph(r * 0.9), { p: b, w: 2 }); };
+  // ---- undercarriage: two track frames with sprocket, idler, rollers and a full loop of track shoes
+  [-0.4, 0.4].forEach(z => {
+    m.add(stadium(1.5, 0.33, 0.22), { p: [0, g + 0.165, z], w: 0.35 });
+    const loop = []; for (let k = 0; k <= 60; k++) { const u = k / 60, L = 1.17, r = 0.165, per = 2 * L + 2 * PI * r, d = u * per; let x, y; if (d < L) { x = -L / 2 + d; y = r; } else if (d < L + PI * r) { const a = (d - L) / r; x = L / 2 + Math.sin(a) * r; y = Math.cos(a) * r; } else if (d < 2 * L + PI * r) { x = L / 2 - (d - L - PI * r); y = -r; } else { const a = (d - 2 * L - PI * r) / r; x = -L / 2 - Math.sin(a) * r; y = -Math.cos(a) * r; } loop.push([x, g + 0.165 + y]); }
+    loop.forEach(([x, y]) => m.line([x, y, z - 0.11], [x, y, z + 0.11], 0.9)); [-0.11, 0.11].forEach(o => m.poly(loop.map(([x, y]) => [x, y, z + o]), 1.6));
+    m.add(cyl(0.135, 0.1, 18, false), { p: [-0.585, g + 0.165, z], r: AZ, w: 1.2, e: 1.5 }); for (let k = 0; k < 12; k++) { const a = k / 12 * PI * 2; m.line([-0.585 + Math.cos(a) * 0.1, g + 0.165 + Math.sin(a) * 0.1, z + Math.sign(z) * 0.115], [-0.585 + Math.cos(a) * 0.15, g + 0.165 + Math.sin(a) * 0.15, z + Math.sign(z) * 0.115], 1.5); }      // drive sprocket
+    m.add(cyl(0.13, 0.1, 18, false), { p: [0.585, g + 0.165, z], r: AZ, w: 1.2, e: 1.5 });      // idler
+    for (let x = -0.4; x <= 0.41; x += 0.133) m.add(cyl(0.045, 0.12, 10, false), { p: [x, g + 0.06, z], r: AZ, w: 1.4 }); [-0.2, 0.2].forEach(x => m.add(cyl(0.035, 0.1, 8, false), { p: [x, g + 0.275, z], r: AZ, w: 1.4 }));
+    m.add(box(0.95, 0.1, 0.03), { p: [0, g + 0.165, z + Math.sign(z) * 0.1], e: 2, w: 1 });
+  });
+  m.add(box(0.5, 0.12, 0.62), { p: [0, g + 0.26, 0], e: 1.5, w: 0.8 }).add(cyl(0.24, 0.07, 28), { p: [0, g + 0.365, 0], w: 1.2, e: 1.5 });      // car body and slew ring
+  // ---- upper structure: plan outline with a rounded counterweight, engine cover, cab
+  const plan = new THREE.Shape(); plan.moveTo(0.55, -0.46); plan.lineTo(0.55, 0.46); plan.lineTo(-0.7, 0.46); plan.absarc(-0.62, 0, 0.47, PI / 2 + 0.17, PI * 1.5 - 0.17, false); plan.lineTo(0.55, -0.46);
+  const house = new THREE.ExtrudeGeometry(plan, { depth: 0.3, bevelEnabled: false, curveSegments: 14 }); m.add(house, { p: [0, g + 0.4, 0], r: [-PI / 2, 0, 0], e: 2, w: 0.7 });
+  m.add(rbox(0.62, 0.14, 0.5, 0.04), { p: [-0.5, g + 0.77, -0.12], r: [0, PI / 2, 0], e: 2, w: 0.9 });      // engine cover
+  for (let z = -0.3; z <= 0.01; z += 0.05) m.line([-0.82, g + 0.72, z], [-0.82, g + 0.82, z], 0.9);      // rear grille
+  m.add(cyl(0.022, 0.22, 8), { p: [-0.42, g + 0.95, -0.28], w: 2 }); m.poly([[-0.25, g + 0.7, -0.455], [-0.25, g + 0.86, -0.455], [-0.05, g + 0.86, -0.455], [0.2, g + 0.86, -0.455], [0.2, g + 0.7, -0.455]], 1.2);      // exhaust, handrail
+  [[-0.85, 0.45], [-0.55, 0.45], [-0.2, 0.45]].forEach(([x, y]) => m.line([x, g + 0.42, 0.465], [x, g + 0.68, 0.465], 0.8)); m.poly([[-1.0, g + 0.55, 0.3], [-1.08, g + 0.55, 0], [-1.0, g + 0.55, -0.3]], 1.5);      // side panel seams, counterweight line
+  // cab on the left front: sloped screen, rounded roof, glass outlines, door
+  m.add(extr([[-0.08, g + 0.7], [0.5, g + 0.7], [0.56, g + 0.95], [0.47, g + 1.3], [0.4, g + 1.33], [-0.03, g + 1.33], [-0.08, g + 1.28]], 0.36), { p: [0, 0, 0.27], e: 2.5, w: 0.8 });
+  m.poly([[0.555, g + 0.74, 0.11], [0.555, g + 0.95, 0.11], [0.47, g + 1.29, 0.11], [0.47, g + 1.29, 0.43], [0.555, g + 0.95, 0.43], [0.555, g + 0.74, 0.43]], 2.5, true);
+  [0.09, 0.45].forEach(z => { m.poly([[0.0, g + 0.9, z], [0.5, g + 0.9, z], [0.43, g + 1.28, z], [0.0, g + 1.28, z]], 2, true); m.line([0.22, g + 0.9, z], [0.22, g + 1.28, z], 1.2); }); m.poly([[0.02, g + 0.72, 0.452], [0.02, g + 1.3, 0.452], [0.24, g + 1.3, 0.452], [0.24, g + 0.72, 0.452]], 1, true);
+  m.add(box(0.04, 0.03, 0.08), { p: [0.44, g + 1.36, 0.16], w: 3 }).add(box(0.04, 0.03, 0.08), { p: [0.44, g + 1.36, 0.38], w: 3 });      // work lights
+  // ---- front attachment: boom, stick, bucket, with their cylinders
+  const bz = -0.1, foot = [0.32, g + 0.66], tip = [1.87, g + 1.7];
+  m.add(extr([[0.24, g + 0.6], [0.4, g + 0.56], [0.75, g + 1.25], [1.12, g + 1.78], [1.5, g + 1.72], [1.9, g + 1.6], [1.95, g + 1.74], [1.5, g + 1.9], [1.05, g + 2.02], [0.82, g + 1.82], [0.5, g + 1.25]], 0.15), { p: [0, 0, bz], e: 2.5, w: 0.9 });
+  m.add(extr([[1.74, g + 2.02], [1.9, g + 2.0], [2.0, g + 1.7], [1.72, g + 0.68], [1.58, g + 0.62], [1.52, g + 0.72], [1.78, g + 1.68]], 0.12), { p: [0, 0, bz], e: 2.5, w: 0.9 });      // stick, with the lever end above its pivot
+  [foot, tip, [1.63, g + 0.68]].forEach(q => m.add(cyl(0.05, 0.2, 12, false), { p: [q[0], q[1], bz], r: AZ, w: 2, e: 1.5 }));      // pivot pins
+  [-0.095, 0.095].forEach(o => cylr([0.5, g + 0.52, bz + o], [0.9, g + 1.42, bz + o], 0.04));      // two boom cylinders
+  cylr([1.02, g + 2.08, bz], [1.8, g + 2.03, bz], 0.04);      // stick cylinder on top of the boom
+  cylr([1.86, g + 1.52, bz + 0.0], [1.68, g + 0.98, bz], 0.034);      // bucket cylinder down the front of the stick
+  m.poly([[1.68, g + 0.98, bz], [1.6, g + 0.8, bz], [1.6, g + 0.7, bz]], 2.5).poly([[1.68, g + 0.98, bz], [1.8, g + 0.69, bz]], 2.5);      // bucket linkage
+  // bucket: hung from the stick pin, smooth rounded back away from the machine, open side and teeth toward the cab
+  const oc = new THREE.CatmullRomCurve3([[1.55, 0.71], [1.74, 0.69], [1.93, 0.56], [2.03, 0.32], [1.95, 0.11], [1.78, 0.06], [1.6, 0.1]].map(q => new THREE.Vector3(q[0], g + q[1], 0))).getPoints(24).map(q => [q.x, q.y]);
+  const cen = [1.74, g + 0.38], ic = oc.map(([x, y]) => { const dx = cen[0] - x, dy = cen[1] - y, L = Math.hypot(dx, dy); return [x + dx / L * 0.035, y + dy / L * 0.035]; }).reverse();
+  m.add(extr([...oc, ...ic], 0.4), { p: [0, 0, bz], e: 2.5, w: 0.9 });
+  [-0.2, 0.2].forEach(o => m.add(extr(oc, 0.012), { p: [0, 0, bz + o], e: 2, w: 0.5 }));      // side plates
+  for (let k = 0; k < 5; k++) m.add(new THREE.ConeGeometry(0.024, 0.11, 6), { p: [1.565, g + 0.125, bz - 0.17 + k * 0.085], r: [0, 0, 1.25], w: 2.5 });      // teeth
+}
+// concrete mixer truck facing +x (front bumper at x = 0), k scene units per metre: inclined drum on a pedestal and rear rollers, water tank, charge hopper, discharge chute
+function mixerTruck(m, g, k) {
+  const P = (x, y, z) => [x * k, g + y * k, z * k]; truckFront(m, g, k);
+  [-6.15, -7.5].forEach(x => [-0.88, 0.88].forEach(z => { wheel(m, P(x, 0.52, z), 0.52 * k, 0.62 * k); }));
+  [-0.88, 0.88].forEach(z => { m.add(box(3.0 * k, 0.04 * k, 0.72 * k), { p: P(-6.82, 1.16, z), e: 1.5, w: 1 }); [-5.3, -8.34].forEach(x => m.add(box(0.03 * k, 0.5 * k, 0.66 * k), { p: P(x, 0.9, z), e: 1.5, w: 1 })); });      // fenders and mud flaps
+  // drum: axis from the front pedestal up to the rear opening (about 12 degrees)
+  const ax = Math.atan2(3.08 - 2.06, 8.75 - 3.95); m.push(P(-3.95, 2.06, 0), [0, 0, PI - ax]);
+  const prof = [[0.02, 0], [0.55, 0.04], [0.86, 0.2], [1.1, 1.0], [1.17, 1.75], [1.14, 2.5], [0.98, 3.5], [0.72, 4.5], [0.6, 4.9]];
+  m.add(new THREE.LatheGeometry(prof.map(q => new THREE.Vector2(q[0] * k, q[1] * k)), 36), { r: [0, 0, -PI / 2], w: 0.75 });
+  [[0.2, 0.87], [1.0, 1.11], [1.75, 1.18], [2.5, 1.15], [4.5, 0.73], [4.9, 0.61]].forEach(([s, r]) => m.add(tor(r * k, 0.012 * k), { p: [s * k, 0, 0], r: [0, PI / 2, 0], w: 2 }));
+  m.add(tor(1.04 * k, 0.04 * k), { p: [3.35 * k, 0, 0], r: [0, PI / 2, 0], w: 2.5 });      // roller track ring
+  for (let j = 0; j < 8; j++) { const a = j / 8 * PI * 2, q = prof.map(([r, s]) => [s * k, Math.cos(a) * r * k, Math.sin(a) * r * k]); m.poly(q.slice(1), 0.6); }      // plate seams
+  m.pop();
+  m.add(box(0.5 * k, 1.0 * k, 1.5 * k), { p: P(-3.9, 1.55, 0), e: 2, w: 0.9 }).add(cyl(0.3 * k, 0.5 * k, 14), { p: P(-4.0, 2.06, 0), r: AX, w: 1.5 });      // pedestal and drive
+  m.add(cyl(0.36 * k, 1.9 * k, 20), { p: P(-3.86, 2.9, 0), r: [PI / 2, 0, 0], w: 1 }); [-0.95, 0.95].forEach(z => m.add(new THREE.CircleGeometry(0.36 * k, 16), { p: P(-3.86, 2.9, z), w: 1.5 }));      // water tank
+  [-0.75, 0.75].forEach(z => { m.poly([P(-6.9, 1.1, z), P(-7.55, 2.3, z * 0.8), P(-8.2, 1.1, z)], 2.5); m.poly([P(-8.2, 1.1, z), P(-8.55, 3.5, z * 0.7), P(-8.95, 1.1, z)], 2.5); m.add(cyl(0.16 * k, 0.2 * k, 10), { p: P(-7.3, 2.25, z * 0.72), r: [PI / 2, 0, 0], w: 2 }); });      // rear support frame and rollers
+  m.add(new THREE.CylinderGeometry(0.62 * k, 0.32 * k, 0.7 * k, 16, 1, true), { p: P(-8.9, 3.75, 0), w: 1.4, e: 1.5 }).add(tor(0.62 * k, 0.015 * k), { p: P(-8.9, 4.1, 0), r: UP, w: 2.5 });      // charge hopper
+  m.add(new THREE.CylinderGeometry(0.34 * k, 0.3 * k, 0.5 * k, 14, 1, true), { p: P(-9.05, 2.55, 0), w: 1.4 });      // collector under the drum mouth
+  m.add(new THREE.CylinderGeometry(0.3 * k, 0.24 * k, 2.6 * k, 14, 1, true, PI / 2, PI), { p: P(-10.1, 1.75, 0), r: [0, 0, -1.02], w: 2, e: 2 });      // discharge chute swung out to the rear
+  m.poly([P(-9.2, 1.1, 0.5), P(-9.2, 2.2, 0.5), P(-10.0, 1.8, 0.2)], 1.5);
+  { const z = 1.0; [-8.35, -8.75].forEach(x => m.line(P(x, 0.9, z), P(x, 3.45, z), 1.8)); for (let y = 1.1; y < 3.4; y += 0.3) m.line(P(-8.35, y, z), P(-8.75, y, z), 1.4); m.poly([P(-8.2, 3.45, z), P(-9.2, 3.45, z), P(-9.2, 4.3, z), P(-8.2, 4.3, z)], 1.4, true); }      // ladder and platform rail
+}
 /* ---------- 1 · Mechanical: code vessel, piping, welder ---------- */
 function mechanical() {
   const m = new Model(), g = -1.5, cy = -0.6, r = 0.5;
@@ -222,50 +339,22 @@ function mechanical() {
   m.add(box(0.05, 0.3, 0.05), { p: [1.6, g + 0.15, 0], e: 2 }).add(box(0.2, 0.03, 0.2), { p: [1.6, g + 0.015, 0], e: 2 });
   // welder working the girth seam
   person(m, [1.75, g, 0.47], PI, 0.5, true); arc(m, [1.75, g + 0.49, 0.05]);
-  m.add(box(0.3, 0.3, 0.44), { p: [0.75, g + 0.17, 1.0], e: 2.5 }); m.poly([[0.9, g + 0.25, 0.9], [1.2, g + 0.02, 0.8], [1.55, g + 0.02, 0.7], [1.72, g + 0.55, 0.3]], 2);
+  welderMachine(m, [0.75, g, 1.0], -PI / 2, 1.25); m.poly([[0.9, g + 0.25, 0.9], [1.2, g + 0.02, 0.8], [1.55, g + 0.02, 0.7], [1.72, g + 0.55, 0.3]], 2);
   return { m, hot: { enter: [2.3, 0.3, 0], a: [0.85, 1.7, 0], b: [-1.9, -0.2, 0.3], c: [0.5, -1.75, 1.0] } };
 }
 
 /* ---------- 2 · Civil: excavator, footing with rebar, spoil pile ---------- */
 function civilWork() {
   const m = new Model(), g = -1.5;
-  m.push([-0.7, 0, 0]);
-  [-0.38, 0.38].forEach(z => { m.add(stadium(1.5, 0.32, 0.26), { p: [0, g + 0.16, z], e: 2 }); [-0.59, 0.59].forEach(x => m.add(cyl(0.12, 0.27, 16, false), { p: [x, g + 0.16, z], r: AZ, w: 0.8, e: 1.5 })); for (let x = -0.4; x <= 0.41; x += 0.2) m.add(cyl(0.05, 0.27, 10, false), { p: [x, g + 0.07, z], r: AZ, w: 0.8 }); for (let x = -0.7; x <= 0.71; x += 0.07) m.line([x, g + 0.325, z - 0.13], [x, g + 0.325, z + 0.13], 0.5); });
-  m.add(box(0.55, 0.1, 0.5), { p: [0, g + 0.3, 0], e: 1 }).add(cyl(0.2, 0.08, 20), { p: [0, g + 0.38, 0] });
-  m.add(box(1.05, 0.34, 0.8), { p: [-0.12, g + 0.6, 0], e: 2.5 }).add(box(0.5, 0.1, 0.62), { p: [-0.36, g + 0.82, 0], e: 2 });
-  m.add(new THREE.CylinderGeometry(0.42, 0.42, 0.36, 20, 1, false, PI * 1.0, PI), { p: [-0.62, g + 0.62, 0], s: [0.5, 1, 0.95], e: 2 });
-  m.add(box(0.4, 0.52, 0.32), { p: [0.2, g + 1.03, 0.24], e: 3 }); m.poly([[0.4, g + 0.85, 0.09], [0.4, g + 1.27, 0.09], [0.4, g + 1.27, 0.39], [0.4, g + 0.85, 0.39]], 2, true).poly([[0.02, g + 0.95, 0.4], [0.38, g + 0.95, 0.4], [0.38, g + 1.26, 0.4], [0.02, g + 1.26, 0.4]], 2, true);
-  rod(m, [-0.5, g + 0.86, -0.25], [-0.5, g + 1.1, -0.25], 0.025, { w: 2 });
-  const bz = -0.1;
-  m.add(extr([[0.12, g + 0.72], [0.3, g + 0.7], [1.08, g + 1.82], [1.88, g + 1.62], [1.86, g + 1.76], [1.04, g + 2.02]], 0.14), { p: [0, 0, bz], e: 2.5 });
-  m.add(extr([[1.78, g + 1.86], [1.93, g + 1.72], [1.62, g + 0.62], [1.5, g + 0.66]], 0.11), { p: [0, 0, bz], e: 2.5 });
-  // bucket: curved back away from the machine, open side and teeth facing the cab (it digs by curling toward the machine)
-  m.add(extr([[1.49, g + 0.7], [1.64, g + 0.66], [1.94, g + 0.52], [2.02, g + 0.24], [1.88, g + 0.06], [1.62, g + 0.12], [1.76, g + 0.24], [1.8, g + 0.42], [1.62, g + 0.54]], 0.36), { p: [0, 0, bz], e: 2.5 });
-  for (let k = 0; k < 4; k++) m.add(new THREE.ConeGeometry(0.03, 0.1, 6), { p: [1.59, g + 0.09, bz - 0.14 + k * 0.093], r: [0, 0, 1.9], w: 2 });
-  rod(m, [0.42, g + 0.78, bz], [0.82, g + 1.42, bz], 0.035, { w: 1.6 }); rod(m, [1.08, g + 2.02, bz], [1.8, g + 1.9, bz], 0.03, { w: 1.6 }); rod(m, [1.84, g + 1.7, bz], [1.6, g + 0.8, bz + 0.0], 0.026, { w: 1.6 });
-  m.add(cyl(0.05, 0.2, 10, false), { p: [1.87, g + 1.7, bz], r: AZ, w: 2 }).add(cyl(0.05, 0.2, 10, false), { p: [0.2, g + 0.74, bz], r: AZ, w: 2 });
-  m.pop();
+  m.push([-0.7, 0, 0]); excavator(m, g); m.pop();
   // spoil pile under the bucket, footing with rebar cage and formwork
   m.add(new THREE.ConeGeometry(0.45, 0.34, 20, 4, true), { p: [0.7, g + 0.17, 0.62], w: 1.2 }).add(new THREE.ConeGeometry(0.28, 0.2, 16, 3, true), { p: [1.05, g + 0.1, 0.9], w: 1.2 });
   m.push([1.5, 0, -1.0]); m.add(box(0.95, 0.14, 0.95), { p: [0, g + 0.07, 0], e: 2.5 }).add(box(0.5, 0.3, 0.5), { p: [0, g + 0.29, 0], e: 2.5 });
   for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) if (i % 3 === 0 || k % 3 === 0) m.line([-0.18 + i * 0.12, g + 0.44, -0.18 + k * 0.12], [-0.18 + i * 0.12, g + 0.95, -0.18 + k * 0.12], 1.6);
   [0.6, 0.75, 0.9].forEach(y => m.poly([[-0.18, g + y, -0.18], [0.18, g + y, -0.18], [0.18, g + y, 0.18], [-0.18, g + y, 0.18]], 1.2, true));
   for (let i = 0; i < 6; i++) { m.line([-0.45 + i * 0.18, g + 0.145, -0.45], [-0.45 + i * 0.18, g + 0.145, 0.45], 0.5); m.line([-0.45, g + 0.145, -0.45 + i * 0.18], [0.45, g + 0.145, -0.45 + i * 0.18], 0.5); } m.pop();
-  // concrete mixer truck backing up to a formed slab, chute out
-  m.push([-0.55, 0, 1.5]);
-  m.add(box(1.95, 0.07, 0.34), { p: [0, g + 0.27, 0], e: 2 });
-  [-0.72, 0.36, 0.64].forEach(x => [-0.21, 0.21].forEach(z => { m.add(cyl(0.135, 0.1, 18), { p: [x, g + 0.135, z], r: AZ, e: 1.5 }); m.add(cyl(0.06, 0.11, 10), { p: [x, g + 0.135, z], r: AZ, w: 0.8 }); }));
-  m.add(box(0.44, 0.48, 0.5), { p: [-0.74, g + 0.55, 0], e: 3 }).add(box(0.1, 0.2, 0.5), { p: [-1.0, g + 0.4, 0], e: 2 });
-  m.poly([[-0.97, g + 0.52, -0.21], [-0.97, g + 0.75, -0.21], [-0.97, g + 0.75, 0.21], [-0.97, g + 0.52, 0.21]], 2, true).poly([[-0.9, g + 0.52, 0.255], [-0.62, g + 0.52, 0.255], [-0.62, g + 0.75, 0.255], [-0.9, g + 0.75, 0.255]], 1.5, true);
-  m.add(cyl(0.085, 0.3, 14), { p: [-0.36, g + 0.4, 0], r: AZ, w: 1.2 });
-  m.push([0.12, g + 0.74, 0], [0, 0, 0.2]);
-  m.add(new THREE.LatheGeometry([[0.1, -0.62], [0.27, -0.42], [0.345, -0.05], [0.33, 0.22], [0.2, 0.52], [0.14, 0.62]].map(q => new THREE.Vector2(q[0], q[1])), 30), { r: [0, 0, -PI / 2], w: 1.3 });
-  [[-0.42, 0.275], [-0.05, 0.35], [0.22, 0.335], [0.52, 0.205]].forEach(([x, rr]) => m.add(tor(rr, 0.007), { p: [x, 0, 0], r: [0, PI / 2, 0], w: 3 }));
-  for (let k = 0; k < 3; k++) { const pts = []; for (let j = 0; j <= 20; j++) { const u = j / 20, x = -0.4 + u * 0.9, rr = 0.28 + 0.07 * Math.sin(u * PI), a = u * PI * 1.3 + k * PI * 2 / 3; pts.push([x, Math.cos(a) * rr, Math.sin(a) * rr]); } m.poly(pts, 1.2); }
-  m.pop();
-  m.add(box(0.1, 0.62, 0.3), { p: [0.9, g + 0.6, 0], e: 2 }).add(new THREE.CylinderGeometry(0.17, 0.07, 0.2, 14, 1, true), { p: [0.93, g + 1.0, 0], w: 1.5, e: 1 });
-  m.add(new THREE.CylinderGeometry(0.07, 0.055, 0.62, 12, 1, true, 0, PI), { p: [1.22, g + 0.44, 0.06], r: [0, 0.2, 1.05], w: 2.2, e: 2 });
-  m.pop();
+  // concrete mixer truck backed up to a formed slab, chute out
+  m.push([-1.36, 0, 1.5], [0, PI, 0]); mixerTruck(m, g, 0.2); m.pop();
   m.push([1.42, 0, 1.6]); m.add(box(1.0, 0.09, 0.62), { p: [0, g + 0.045, 0], e: 3 });
   for (let i = 0; i <= 6; i++) m.line([-0.48 + i * 0.16, g + 0.1, -0.29], [-0.48 + i * 0.16, g + 0.1, 0.29], 0.7); for (let i = 0; i <= 4; i++) m.line([-0.48, g + 0.1, -0.28 + i * 0.14], [0.48, g + 0.1, -0.28 + i * 0.14], 0.7);
   [[-0.52, -0.33], [0.52, -0.33], [0.52, 0.33], [-0.52, 0.33]].forEach(([x, z]) => m.line([x, g, z], [x, g + 0.2, z], 1.5)); m.pop();
@@ -325,28 +414,39 @@ function softCraft() {
 
 /* ---------- 4 · Industrial cleaning: vacuum truck and hydroblast crew ---------- */
 function cleaning() {
-  const m = new Model(), g = -1.5, wy = g + 0.24;
-  m.add(box(3.1, 0.09, 0.5), { p: [-0.1, g + 0.46, 0], e: 2 }).add(box(0.1, 0.16, 0.95), { p: [1.52, g + 0.32, 0], e: 2 });
-  [1.08, -0.72, -1.2].forEach(x => [-0.41, 0.41].forEach(z => { m.add(tor(0.16, 0.08), { p: [x, wy, z], w: 2.4 }).add(cyl(0.24, 0.17, 24), { p: [x, wy, z], r: AZ, w: 1.6, e: 2 }).add(new THREE.CircleGeometry(0.11, 16), { p: [x, wy, z + Math.sign(z) * 0.09], w: 2 }); for (let k = 0; k < 6; k++) { const a = k / 6 * PI * 2; m.line([x, wy, z + Math.sign(z) * 0.09], [x + Math.cos(a) * 0.1, wy + Math.sin(a) * 0.1, z + Math.sign(z) * 0.09], 0.4); } }));
-  [-0.72, -1.2].forEach(x => m.add(new THREE.CylinderGeometry(0.29, 0.29, 0.92, 16, 1, true, -PI / 2 + 0.2, PI - 0.4), { p: [x, wy, 0], r: [PI / 2, 0, 0], w: 0.7, e: 1.5 }));
-  // cab
-  m.add(extr([[0.75, g + 0.5], [1.5, g + 0.5], [1.5, g + 0.95], [1.4, g + 1.42], [0.75, g + 1.42]], 0.92), { e: 3 });
-  m.poly([[1.47, g + 1.02, -0.38], [1.47, g + 1.02, 0.38], [1.41, g + 1.36, 0.38], [1.41, g + 1.36, -0.38]], 2.5, true);
-  [-0.465, 0.465].forEach(z => { m.poly([[0.86, g + 1.0, z], [1.36, g + 1.0, z], [1.32, g + 1.36, z], [0.86, g + 1.36, z]], 2, true); m.poly([[0.84, g + 0.56, z], [1.38, g + 0.56, z], [1.38, g + 1.38, z], [0.84, g + 1.38, z]], 1, true); m.add(box(0.04, 0.2, 0.1), { p: [1.38, g + 1.2, z * 1.22], e: 2 }); });
-  m.add(cyl(0.035, 0.75, 10), { p: [0.68, g + 1.3, 0.38] }).add(box(0.3, 0.42, 0.8), { p: [0.52, g + 0.72, 0], e: 2 });
-  // debris tank with dished heads, rear door, bands, top manway
-  const tx = -0.62, ty = g + 1.03, tr = 0.45;
-  m.add(cyl(tr, 1.75, 44), { p: [tx, ty, 0], r: AX });
-  [-1, 1].forEach(s => m.add(dome(tr), { p: [tx + s * 0.875, ty, 0], r: [0, 0, -s * PI / 2], s: [1, 0.35, 1] }));
-  [-0.86, -0.4, 0.1, 0.6, 0.86].forEach(o => m.add(tor(tr + 0.006, 0.01), { p: [tx + o, ty, 0], r: [0, PI / 2, 0], w: 2.5 }));
-  m.add(tor(tr * 0.72, 0.014), { p: [tx - 1.01, ty, 0], r: [0, PI / 2, 0], w: 3 }); for (let k = 0; k < 6; k++) { const a = k / 6 * PI * 2; m.add(box(0.05, 0.05, 0.05), { p: [tx - 0.9, ty + Math.cos(a) * (tr + 0.02), Math.sin(a) * (tr + 0.02)], e: 2 }); }
-  m.add(cyl(0.15, 0.1, 18), { p: [tx + 0.3, ty + tr + 0.03, 0] }).add(new THREE.CircleGeometry(0.15, 18), { p: [tx + 0.3, ty + tr + 0.08, 0], r: UP, w: 2 });
-  [-0.3, 0.3].forEach(z => m.add(box(1.6, 0.14, 0.05), { p: [tx, g + 0.56, z], e: 1.5 }));
-  // boom and suction hose down to a sump
-  m.add(cyl(0.1, 0.16, 14), { p: [tx - 0.45, ty + tr + 0.06, 0] });
-  m.add(pipeGeo([[tx - 0.45, ty + tr + 0.1, 0], [tx - 0.45, ty + tr + 0.42, 0], [tx - 0.45, ty + tr + 0.42, 1.05], [tx - 0.45, g + 0.12, 1.05]], 0.065, 0.2));
-  for (let y = g + 0.2; y < ty + tr + 0.3; y += 0.07) m.add(tor(0.068, 0.006), { p: [tx - 0.45, y, 1.05], r: UP, w: 2 });
-  m.add(ring(0.12, 0.3), { p: [tx - 0.45, g + 0.005, 1.05], r: UP, w: 2, e: 2 }).add(cyl(0.12, 0.1, 16), { p: [tx - 0.45, g - 0.05, 1.05] });
+  const m = new Model(), g = -1.5, k = 0.33, P = (x, y, z) => [x * k, g + y * k, z * k];
+  // hydro-excavation (vacuum) truck facing +x: hooded cab, blower and filter module, debris tank with full-opening rear door, top-mounted boom and dig tube
+  m.push([1.5, 0, 0]);
+  truckFront(m, g, k);
+  [-7.1, -8.45].forEach(x => [-0.88, 0.88].forEach(z => wheel(m, P(x, 0.52, z), 0.52 * k, 0.62 * k)));
+  [-0.88, 0.88].forEach(z => { m.add(box(3.0 * k, 0.04 * k, 0.72 * k), { p: P(-7.78, 1.16, z), e: 1.5, w: 1 }); m.add(box(0.03 * k, 0.5 * k, 0.66 * k), { p: P(-9.3, 0.9, z), e: 1.5, w: 1 }); });      // fenders, mud flaps
+  // blower / filter module behind the cab: housing, vertical silencer, cyclone
+  m.add(rbox(1.25 * k, 1.75 * k, 2.3 * k, 0.12 * k), { p: P(-4.4, 2.0, 0), e: 2, w: 0.8 }); for (let y = 1.4; y < 2.7; y += 0.14) [-1.16, 1.16].forEach(z => m.line(P(-4.9, y, z), P(-3.9, y, z), 0.8));
+  m.add(cyl(0.26 * k, 1.5 * k, 16), { p: P(-4.15, 3.5, 0.7), w: 1.2 }).add(cyl(0.1 * k, 0.4 * k, 10), { p: P(-4.15, 4.4, 0.7), w: 1.5 });
+  m.add(cyl(0.4 * k, 1.1 * k, 18), { p: P(-4.6, 3.4, -0.55), w: 1.1 }).add(new THREE.ConeGeometry(0.4 * k, 0.5 * k, 18, 1, true), { p: P(-4.6, 2.62, -0.55), r: [PI, 0, 0], w: 1.2 });
+  // debris tank: cylinder with a dished front head and a dished, top-hinged rear door on two rams
+  const ty = 2.42, tr = 1.12, x0 = -5.2, x1 = -9.15;
+  m.add(cyl(tr * k, (x0 - x1) * k, 44), { p: P((x0 + x1) / 2, ty, 0), r: AX, w: 0.8 });
+  m.add(dome(tr * k), { p: P(x0, ty, 0), r: [0, 0, -PI / 2], s: [1, 0.3, 1], w: 0.9 }).add(dome(tr * k), { p: P(x1 - 0.12, ty, 0), r: [0, 0, PI / 2], s: [1, 0.34, 1], w: 0.9 });
+  [x0, -6.1, -7.1, -8.1, x1, x1 - 0.12].forEach(x => m.add(tor((tr + 0.012) * k, 0.02 * k), { p: P(x, ty, 0), r: [0, PI / 2, 0], w: 2.2 }));
+  for (let j = 0; j < 8; j++) { const a = j / 8 * PI * 2; m.add(box(0.2 * k, 0.1 * k, 0.1 * k), { p: P(x1 - 0.06, ty + Math.cos(a) * (tr + 0.06), Math.sin(a) * (tr + 0.06)), e: 2, w: 2 }); }      // door dogs
+  [-0.75, 0.75].forEach(z => { m.poly([P(x1 + 0.9, ty + tr + 0.12, z), P(x1 - 0.1, ty + tr + 0.16, z), P(x1 - 0.25, ty + tr - 0.25, z)], 2.5); rod(m, P(x1 + 0.7, ty + 0.2, z * 1.52), P(x1 - 0.2, ty - 0.35, z * 1.5), 0.07 * k, { w: 1.6 }); });      // hinge arms and door rams
+  m.add(cyl(0.3 * k, 0.16 * k, 18), { p: P(-7.6, ty + tr + 0.05, 0), w: 1.5 }).add(new THREE.CircleGeometry(0.3 * k, 18), { p: P(-7.6, ty + tr + 0.14, 0), r: UP, w: 2 });      // top manway
+  [-1.0, 1.0].forEach(z => { m.add(rbox(3.6 * k, 0.75 * k, 0.5 * k, 0.1 * k), { p: P(-7.15, 1.52, z), r: [0, 0, 0], e: 2, w: 0.9 }); m.add(box(1.0 * k, 0.5 * k, 0.45 * k), { p: P(-5.75, 0.82, z * 1.02), e: 2.5, w: 1 }); });      // saddle water tanks and tool boxes
+  { const z = 1.2; m.add(cyl(0.42 * k, 0.5 * k, 20), { p: P(-9.0, 1.35, z), r: [PI / 2, 0, 0], w: 0.9, e: 1.5 }); for (let j = 0; j < 5; j++) m.add(tor((0.3 + j * 0.03) * k, 0.02 * k), { p: P(-9.0, 1.35, z + 0.27), w: 2 }); }      // hose reel
+  { const z = -1.16; [-5.35, -5.8].forEach(x => m.line(P(x, 1.0, z), P(x, 3.5, z), 1.8)); for (let y = 1.2; y < 3.5; y += 0.3) m.line(P(-5.35, y, z), P(-5.8, y, z), 1.4); }      // ladder
+  // boom: turret on the tank top, telescoping arm swung out over the side, lift ram, dig tube hanging to the sump
+  const bx = -5.9, by = ty + tr, ex = -6.9, ez = 3.25, eh = 4.25;
+  m.add(cyl(0.34 * k, 0.5 * k, 16), { p: P(bx, by + 0.25, 0), w: 1.3, e: 1.5 });
+  rod(m, P(bx, by + 0.55, 0), P(ex * 0.6 + bx * 0.4, eh - 0.08, ez * 0.55), 0.17 * k, { w: 1.1 }); rod(m, P(ex * 0.6 + bx * 0.4, eh - 0.08, ez * 0.55), P(ex, eh, ez), 0.135 * k, { w: 1.2 });
+  rod(m, P(bx, by + 0.15, 0.3), P(bx * 0.7 + ex * 0.3, by + 0.72, ez * 0.3), 0.06 * k, { w: 2 });
+  m.add(pipeGeo([P(ex, eh, ez), P(ex - 0.05, eh + 0.05, ez + 0.45), P(ex - 0.05, 2.3, ez + 0.45)], 0.13 * k, 0.35 * k), { w: 1.2 });
+  rod(m, P(ex - 0.05, 2.3, ez + 0.45), P(ex - 0.05, 0.12, ez + 0.45), 0.105 * k, { w: 1.3 });
+  for (let y = 2.4; y < eh - 0.1; y += 0.16) m.add(tor(0.14 * k, 0.014 * k), { p: P(ex - 0.05, y, ez + 0.45), r: UP, w: 2 });
+  [1.0, 1.45].forEach(y => m.line(P(ex - 0.35, y, ez + 0.45), P(ex + 0.25, y, ez + 0.45), 2));      // dig tube handles
+  m.add(ring(0.38 * k, 0.85 * k), { p: P(ex - 0.05, 0.02, ez + 0.45), r: UP, w: 2, e: 2 }).add(cyl(0.38 * k, 0.3 * k, 16), { p: P(ex - 0.05, -0.15, ez + 0.45), w: 1 });      // sump being dug
+  m.add(sph(0.07 * k), { p: P(-3.0, 2.95, 0), w: 4, t: 1 });      // beacon
+  m.pop();
   // hydroblast crew: lance, hose from the truck, jet hitting a pipe flange
   person(m, [0.55, g, 1.15], PI / 2, 0.3); rod(m, [0.62, g + 0.32, 1.15], [1.05, g + 0.26, 1.15], 0.012, { w: 3 });
   m.poly([[0.3, g + 0.5, 0.3], [0.2, g + 0.02, 0.7], [0.45, g + 0.02, 1.0], [0.6, g + 0.3, 1.13]], 2);
@@ -376,7 +476,7 @@ function pipeline() {
   [[-1.9, -0.6], [2.05, -0.6]].forEach(([x, z]) => { rod(m, [x, g, z], [x, g + 0.55, z], 0.014, { w: 2 }); m.add(box(0.02, 0.14, 0.11), { p: [x, g + 0.52, z], e: 2 }); });
   // field weld at the tie-in
   person(m, [1.98, g, 0.52], PI, 0.5, true); arc(m, [1.98, g + 0.51, 0.1]);
-  m.add(box(0.3, 0.3, 0.44), { p: [1.1, g + 0.17, 1.05], e: 2.5 }); m.poly([[1.25, g + 0.25, 0.95], [1.5, g + 0.02, 0.85], [1.8, g + 0.02, 0.75], [1.95, g + 0.55, 0.35]], 2);
+  welderMachine(m, [1.1, g, 1.05], -PI / 2, 1.25); m.poly([[1.25, g + 0.25, 0.95], [1.5, g + 0.02, 0.85], [1.8, g + 0.02, 0.75], [1.95, g + 0.55, 0.35]], 2);
   m.add(cyl(r, 0.5, 28), { p: [2.3, y, 0], r: AX }); m.add(box(0.14, 0.27, 0.5), { p: [2.35, g + 0.135, 0], e: 2 });
   return { m, hot: { enter: [2.3, 0.6, 0], a: [0.2, 1.25, 0], b: [-1.7, 0.75, 0.3], c: [2.2, -0.35, 0.5] } };
 }
@@ -458,13 +558,10 @@ function worker(m, base, ry, J) {
   const h = J.head, hr = 0.105;
   m.push(h, J.tilt || [0, 0, 0]);
   const hat = J.hat || 'hard';
-  if (hat === 'hard') {
-    m.add(dome(hr * 1.18), { p: [0, 0.035, 0], s: [1, 0.9, 1.12], w: 3 });                                           // hard hat shell
-    m.add(new THREE.TorusGeometry(hr * 1.12, 0.012, 6, 24, PI), { p: [0, 0.035, 0], r: [0, PI / 2, 0], s: [1, 0.92, 1.12], w: 3.5 });   // ridge
-    m.add(ring(hr * 1.12, hr * 1.42), { p: [0, 0.035, 0.03], r: UP, s: [1, 1.28, 1], w: 3 });                            // brim with front peak
-  } else if (hat === 'cap') { m.add(dome(hr * 1.08), { p: [0, 0.02, 0], s: [1, 0.75, 1.05], w: 3 }).add(new THREE.CircleGeometry(hr * 0.7, 16, 0, PI), { p: [0, 0.02, hr * 0.9], r: [-PI / 2 + 0.12, 0, 0], w: 3.5 }); }
-  if (J.glasses !== false) m.add(box(0.17, 0.035, 0.012), { p: [0, -0.005, hr * 0.98], e: 3, w: 3 });                 // safety glasses
-  if (J.muffs !== false) [-1, 1].forEach(sx => m.add(cyl(0.045, 0.045, 14), { p: [sx * hr * 1.02, -0.02, 0], r: AX, w: 4 }));   // ear muffs
+  if (hat === 'hard') { hardhat(m);
+  } else if (hat === 'cap') { m.add(dome(1), { p: [0, 0.035, 0.05], s: [0.094, 0.062, 0.118], w: 3 }).add(new THREE.CircleGeometry(0.075, 16, 0, PI), { p: [0, 0.04, 0.155], r: [-PI / 2 + 0.12, 0, 0], w: 3.5 }); }
+  if (J.glasses !== false) m.add(box(0.135, 0.03, 0.012), { p: [0, -0.012, 0.128], e: 3, w: 3 });                 // safety glasses
+  if (J.muffs !== false) [-1, 1].forEach(sx => m.add(cyl(0.04, 0.035, 14), { p: [sx * 0.098, -0.03, 0.045], r: AX, w: 4 }));   // ear muffs
   m.pop();
   return m.pop();
 }
