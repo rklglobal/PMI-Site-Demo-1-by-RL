@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PMI | Palacios Marine &amp; Industrial | Site Concept Demo 3</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/pmi-logo.png">
+<link rel="preload" href="fonts/oswald-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<!-- ============ HEADER ============ -->
+<header class="hdr">
+  <a class="logo" href="#top" aria-label="PMI home"><img src="../assets/pmi-logo.png" alt="Palacios Marine &amp; Industrial"></a>
+  <nav class="menu" aria-label="Main">
+    <a href="#top" data-spy="top">Home</a>
+    <a href="#about" data-spy="about">About PMI</a>
+    <a href="#safety" data-spy="safety">Safety</a>
+    <a href="#quality" data-spy="quality">Quality</a>
+    <button class="has-mega" data-spy="services" aria-expanded="false" aria-controls="mega">Services<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="has-drop" aria-expanded="false" aria-controls="drop-br">Brochures<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <a href="#careers" data-spy="careers">Careers</a>
+    <a href="#contact" data-spy="contact">Contact Us</a>
+    <i class="ink" aria-hidden="true"></i>
+  </nav>
+  <div class="hdr-r">
+    <button class="snd" aria-label="Sound on or off" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+    <a class="btn btn-red quote" href="mailto:bids@palaciosmarineindustrial.com">Request a Quote</a>
+    <button class="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+  </div>
+  <!-- Services mega menu -->
+  <div class="mega" id="mega" aria-hidden="true">
+    <div class="mega-in">
+      <div class="mega-l">
+        <p class="eyebrow">Services</p>
+        <h3>Eight service lines.<br><span>One accountable team.</span></h3>
+        <p>Self-performed construction, maintenance, turnaround and specialty work across the Gulf Coast.</p>
+        <a class="more" href="#services">Explore full service capabilities<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="mega-grid"></div>
+    </div>
+  </div>
+  <div class="drop" id="drop-br" aria-hidden="true">
+    <a href="https://antoniom265.sg-host.com/wp-content/themes/pmi-industrial/assets/docs/PMI-Brochure-2026.pdf" target="_blank" rel="noopener"><b>PMI Brochure 2026</b><span>PDF</span></a>
+    <a href="https://antoniom265.sg-host.com/wp-content/uploads/2025/01/PMI-Digital-Brochure.pdf" target="_blank" rel="noopener"><b>PMI E-Brochure</b><span>PDF</span></a>
+    <a href="https://antoniom265.sg-host.com/wp-content/uploads/2024/11/MBE-2025.pdf" target="_blank" rel="noopener"><b>PMI MBE Certificate</b><span>PDF</span></a>
+  </div>
+</header>
+
+<!-- mobile menu -->
+<div class="mnav" aria-hidden="true">
+  <div class="mnav-list">
+    <a href="#top">Home</a><a href="#about">About PMI</a><a href="#safety">Safety</a><a href="#quality">Quality</a>
+    <a href="#services">Services</a>
+    <div class="mnav-grid"></div>
+    <a href="#locations">Locations</a><a href="#careers">Careers</a><a href="#contact">Contact Us</a>
+  </div>
+  <div class="mnav-foot"><a class="btn btn-red" href="mailto:bids@palaciosmarineindustrial.com">Request a Quote</a><span>361-893-5390</span></div>
+</div>
+
+<main id="top">
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-txt">
+    <h1 class="split"><span>Creating value</span><span class="r">through service</span></h1>
+    <p class="hero-sub" data-r>We are united in our mission to solve customer challenges like no other.</p>
+    <div class="hero-cta" data-r>
+      <a class="btn btn-red" href="mailto:bids@palaciosmarineindustrial.com">Request a Quote</a>
+      <a class="btn btn-line" href="#services">Explore Services<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+  <div class="stage hero-stage" id="hero-stage">
+    <img class="hero-logo" src="../assets/pmi-logo.png" alt="" aria-hidden="true">
+    <div class="tag" data-r><i></i>Turnkey industrial contractor · <b>Since 2003</b></div>
+  </div>
+  <a class="scroll-cue" href="#strip" aria-label="Scroll down"><span></span></a>
+</section>
+
+<!-- ============ STRIP ============ -->
+<section class="strip" id="strip">
+  <div class="strip-in">
+    <div data-r><svg viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12M9 21v-6h6v6"/></svg><p>Supporting industrial<br>projects since <b class="count" data-to="2003" data-from="1990">2003</b></p></div>
+    <div data-r><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><p>Turnkey<br>project support</p></div>
+    <div data-r><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg><p>Safety &amp; quality<br>focused execution</p></div>
+  </div>
+</section>
+
+<!-- ============ INDUSTRIES ============ -->
+<section class="sec industries" id="industries">
+  <header class="sec-h center"><p class="eyebrow" data-r>Where we work</p><h2 class="split"><span>Industries we serve</span></h2></header>
+  <div class="ind-grid"></div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="sec about" id="about">
+  <div class="about-in">
+    <div class="about-l">
+      <p class="eyebrow" data-r>About PMI</p>
+      <h2 class="split"><span>Execution</span><span class="r">without disruption</span></h2>
+      <p class="lead" data-r>Palacios Marine &amp; Industrial is a privately owned turnkey industrial contractor and Certified Minority Business Enterprise (MBE), founded in 2003 and headquartered in Port Lavaca, Texas.</p>
+      <p data-r>A coordinated self-perform approach improves accountability, schedule performance and project outcomes. Integrating multiple disciplines under one team simplifies delivery, reduces contractor interfaces and keeps operations running.</p>
+      <div class="mbe" data-r><b>MBE</b><span>Nationally certified by the Houston Minority Supplier Development Council</span><a href="https://antoniom265.sg-host.com/wp-content/uploads/2024/11/MBE-2025.pdf" target="_blank" rel="noopener">View certificate</a></div>
+    </div>
+    <div class="about-r">
+      <div class="how">
+        <article data-r><i>01</i><h4>Reduced contractor interfaces</h4><p>Multiple services through one partner simplifies coordination and keeps projects on schedule.</p></article>
+        <article data-r><i>02</i><h4>Greater execution control</h4><p>Integrated teams focused on quality, schedule consistency and dependable delivery.</p></article>
+        <article data-r><i>03</i><h4>Direct field leadership</h4><p>Responsive communication, workforce engagement and safety-focused leadership on site.</p></article>
+        <article data-r><i>04</i><h4>Coordinated project support</h4><p>Planning aligned with facility requirements, site conditions and operational expectations.</p></article>
+      </div>
+    </div>
+  </div>
+  <div class="values">
+    <div class="values-h" data-r><p class="eyebrow">Our mission</p><p class="mission">To be our customers’ greatest asset through responsive, reliable and accountable service, with a safety-conscious workforce.</p></div>
+    <div class="val" data-r><img src="../assets/icon-people.png" alt=""><h4>People</h4><p>The safety and well-being of our employees, customers and communities comes first.</p></div>
+    <div class="val" data-r><img src="../assets/icon-grit.png" alt=""><h4>Grit</h4><p>We work hard as one team, with dedication and a strong customer focus.</p></div>
+    <div class="val" data-r><img src="../assets/icon-integrity.png" alt=""><h4>Integrity</h4><p>Honesty, transparency, ethical practices and high standards of excellence.</p></div>
+  </div>
+</section>
+
+<!-- ============ SERVICES (sticky, the model changes with each line of work) ============ -->
+<section class="svc" id="services">
+  <div class="svc-pin">
+    <div class="svc-txt">
+      <p class="eyebrow"><b class="svc-n">01</b> / 08 · Our services</p>
+      <div class="svc-body"></div>
+      <div class="svc-nav" role="tablist" aria-label="Services"></div>
+    </div>
+    <div class="stage svc-stage" id="svc-stage"><div class="svc-big" aria-hidden="true"></div></div>
+  </div>
+</section>
+
+<!-- ============ SHOPS ============ -->
+<section class="sec shops" id="shops">
+  <div class="shops-in">
+    <div class="shops-l">
+      <p class="eyebrow" data-r>Shop services</p>
+      <h2 class="split"><span>Regional fabrication</span><span class="r">&amp; coatings facilities</span></h2>
+      <p data-r>Pipe and structural fabrication, modular assembly and shop-applied coatings across PMI’s regional facilities.</p>
+      <div class="coat">
+        <article data-r><h4>Coatings Facility · Port Lavaca, TX</h4><div class="nums"><p><b class="count" data-to="16000">16,000</b><span>SF covered facility space</span></p><p><b class="count" data-to="200">200</b><span>acre site footprint</span></p></div></article>
+        <article data-r><h4>Coatings Facility · Baton Rouge, LA</h4><div class="nums"><p><b class="count" data-to="26000">26,000</b><span>SF under roof</span></p><p><b class="count" data-to="14000">14,000</b><span>SF climate-controlled</span></p><p><b class="count" data-to="36">36</b><span>acre site footprint</span></p></div><em>AMPP QP3 – Accredited Enclosed Shop</em></article>
+      </div>
+    </div>
+    <div class="shops-r">
+      <p class="eyebrow" data-r>Fabrication shop locations</p>
+      <div class="bars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SAFETY ============ -->
+<section class="sec safety" id="safety">
+  <div class="safe-top">
+    <p class="eyebrow" data-r>Health &amp; safety</p>
+    <h2 class="split"><span>PMI believes</span><span class="r">zero is achievable.</span></h2>
+    <div class="zeros">
+      <div data-r><b>0</b><span>Accidents</span></div>
+      <div data-r><b>0</b><span>Incidents</span></div>
+      <div data-r><b>0</b><span>Harm to the environment</span></div>
+    </div>
+  </div>
+  <div class="safe-grid">
+    <p class="safe-lead" data-r>To reach Zero Incidents, PMI builds a culture of <b>Shared Responsibility for Safety</b>: every team member is obligated to think, plan and perform their work so the job stays risk free and incident free. As PMI grows, it keeps refining this proven EHS process.</p>
+    <article data-r><h4>Safety Focus 52</h4><p>Keeps safety part of the workday all year: a way for teams to talk about the hazards they face, share lessons from the field and reinforce safe work practices.</p></article>
+    <article data-r class="swa"><h4>Stop Work Authority</h4><p>Every PMI employee has the authority and the responsibility to stop work when unsafe conditions or behaviors are identified.</p></article>
+  </div>
+  <div class="practice">
+    <p class="eyebrow" data-r>How we put safety into practice</p>
+    <ul>
+      <li data-r>Management driven</li><li data-r>Dedicated safety personnel</li><li data-r>Training &amp; certification</li><li data-r>Pre-task analysis</li><li data-r>Proper tools</li>
+      <li data-r>Buddy system: at-risk employees</li><li data-r>Observations, interventions, exposure hours</li><li data-r>Audits: focus, weekly, fresh eyes</li><li data-r>Contractor Safety Council</li><li data-r>Associated Builders &amp; Contractors</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ QUALITY ============ -->
+<section class="sec quality" id="quality">
+  <div class="q-in">
+    <figure class="q-photo" data-r><img loading="lazy" src="https://palaciosmarineindustrial.com/wp-content/uploads/slider2/IMG_99212023-07-1916_21_13.jpeg" alt="Column with platforms and piping completed by PMI" onerror="this.onerror=null;this.src='../assets/refinery-red.jpg'"><figcaption>PMI field work</figcaption></figure>
+    <div class="q-txt">
+      <p class="eyebrow" data-r>Quality assurance &amp; control</p>
+      <h2 class="split"><span>Built into</span><span class="r">every step of the work.</span></h2>
+      <p class="lead" data-r>Disciplined quality management from material receipt through final turnover: every project executed safely, fully documented and compliant with applicable codes, specifications and client requirements.</p>
+      <ol class="qms">
+        <li data-r><b>Controlled Quality Manual &amp; SOPs</b><span>A consistent framework for planning, executing, verifying and documenting critical quality activities.</span></li>
+        <li data-r><b>Standardized Inspection &amp; Test Plans</b><span>Hold points, inspection requirements and verification methods defined up front.</span></li>
+        <li data-r><b>Material traceability</b><span>Materials, welds, inspections and testing traced from receipt through completion.</span></li>
+        <li data-r><b>Turnover &amp; documentation control</b><span>Complete, accurate packages for seamless turnover and future maintenance.</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="certs">
+    <p class="eyebrow center" data-r>Certifications</p>
+    <div class="cert-grid">
+      <article data-r><i>U</i><h4>ASME “U” Stamp</h4><p>Design and fabricate pressure vessels</p></article>
+      <article data-r><i>S</i><h4>ASME “S” Stamp</h4><p>Fabrication of boiler piping</p></article>
+      <article data-r><i>R</i><h4>NBIC “R” Stamp</h4><p>Repairs and alterations of pressure vessels</p></article>
+      <article data-r><i class="sm">CWI</i><h4>AWS certified personnel</h4><p>AWS Certified Welding Inspectors</p></article>
+      <article data-r><i class="sm">API</i><h4>API inspection personnel</h4><p>API 510 / 570 / 653 certified inspectors</p></article>
+      <article data-r><i class="sm">QP</i><h4>SSPC QP1 &amp; QP3</h4><p>Field &amp; shop application of protective coatings</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="gal" id="experience">
+  <div class="gal-pin">
+    <header class="gal-h"><p class="eyebrow">Experience</p><h2>Proven <span>in the field</span></h2><p>Real PMI work across the Gulf Coast.</p></header>
+    <div class="gal-track"></div>
+  </div>
+</section>
+
+<!-- ============ LOCATIONS / MAP ============ -->
+<section class="loc" id="locations">
+  <div class="loc-panel">
+    <p class="eyebrow" data-r>Locations</p>
+    <h2 class="split"><span>Gulf Coast</span><span class="r">and beyond</span></h2>
+    <div class="chips" role="group" aria-label="Zoom to"></div>
+    <ul class="loc-list"></ul>
+  </div>
+  <div class="stage loc-stage" id="loc-stage">
+    <div class="map-hit" aria-label="Map of PMI locations"></div>
+    <div class="pins"></div>
+    <div class="mz"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="home" aria-label="Show all">⟲</button></div>
+    <p class="map-hint"></p>
+  </div>
+  <div class="pop" aria-hidden="true"></div>
+</section>
+
+<!-- ============ CAREERS ============ -->
+<section class="careers" id="careers">
+  <div class="car-bg" style="background-image:url(https://palaciosmarineindustrial.com/wp-content/uploads/2023/09/modularinstallproject2.jpg)"></div>
+  <div class="car-in">
+    <p class="eyebrow" data-r>Jobs &amp; careers</p>
+    <h2 class="split"><span>Our people are</span><span class="r">our greatest asset.</span></h2>
+    <p data-r>Join a self-perform contractor where crews, supervisors and leadership work as one team, close to home across the Gulf Coast.</p>
+    <a data-r class="btn btn-red" href="https://recruiting.paylocity.com/recruiting/jobs/All/03354591-1515-4072-970b-8b8b6216b89f/Palacios-Marine-Industrial" target="_blank" rel="noopener">View open positions</a>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="sec contact" id="contact">
+  <div class="ct-in">
+    <div>
+      <p class="eyebrow" data-r>Contact business development</p>
+      <h2 class="split"><span>Planning an</span><span class="r">upcoming project?</span></h2>
+      <p data-r>Connect with PMI to discuss maintenance support, turnarounds, capital projects or bid opportunities.</p>
+      <a data-r class="btn btn-red big" href="mailto:bids@palaciosmarineindustrial.com">Request a Quote<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <ul class="ct-list">
+      <li data-r><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span>Corporate office<b>2392 State Hwy 35 N<br>Port Lavaca, TX 77979</b></span></li>
+      <li data-r><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Phone<b><a href="tel:+13618935390">361-893-5390</a></b></span></li>
+      <li data-r><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg><span>Bids &amp; quotes<b><a href="mailto:bids@palaciosmarineindustrial.com">bids@palaciosmarineindustrial.com</a></b></span></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="ftr">
+  <div class="ftr-top">
+    <div class="ftr-brand"><img src="../assets/pmi-logo.png" alt="PMI"><p class="pgi">People. <span>Grit.</span> Integrity.</p><a href="https://www.linkedin.com/company/palacios-marine-&amp;-industrial-coatings/" target="_blank" rel="noopener">Follow PMI on LinkedIn</a></div>
+    <div><h5>Quick links</h5><a href="#top">Home</a><a href="#about">About PMI</a><a href="#services">Services</a><a href="#safety">Safety</a><a href="#quality">Quality</a><a href="#careers">Careers</a><a href="#contact">Contact</a></div>
+    <div class="ftr-svc"><h5>Services</h5></div>
+    <div><h5>Contact us</h5><p>2392 State Hwy 35 N<br>Port Lavaca, TX 77979</p><p><a href="tel:+13618935390">361-893-5390</a><br><a href="mailto:bids@palaciosmarineindustrial.com">bids@palaciosmarineindustrial.com</a></p></div>
+  </div>
+  <div class="ftr-bot"><span>© 2026 PMI. All rights reserved.</span><span>Concept demo by Ross Landry · not the official PMI website · <a href="../">Demo 1</a> · <a href="../demo-2/">Demo 2</a></span></div>
+</footer>
+
+<!-- service detail panel -->
+<aside class="panel" aria-hidden="true"><button class="panel-x" aria-label="Close">×</button><div class="panel-body"></div></aside>
+<div class="scrim"></div>
+
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>
