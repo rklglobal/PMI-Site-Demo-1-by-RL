@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Snd } from './audio.js?v=27';
-import { buildAll, CITIES } from './models.js?v=58';
+import { buildAll, CITIES } from './models.js?v=59';
 
 /* =========================================================
    Content (copy from the PMI 2026 brochure)

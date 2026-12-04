@@ -103,6 +103,23 @@ function gateValve(m, p, axis, rp) {      // body + bonnet + yoke + rising stem 
    person in coveralls rather than bare skin), and every vertex is blended between the parts it belongs to. */
 const FH = 1.74, V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]), BJ = {}; for (const k in BODY.J) BJ[k] = V3(BODY.J[k]).multiplyScalar(FH);
 const BHEAD = BJ.Head.clone().lerp(BJ.HeadEnd, 0.62);      // middle of the skull
+// The base mesh is a neutral body with a narrow waist and wide hips. Reshape the rest pose to a man in work clothes:
+// narrower hips and flatter seat, straighter waist, flatter chest, slightly broader shoulders.
+const BV = (() => {
+  const v = Float32Array.from(BODY.v), n = v.length / 3, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, band = (y, a, b, c, d) => ss(a, b, y) * (1 - ss(c, d, y));
+  for (let i = 0; i < n; i++) {
+    const g = BODY.g[i * 3]; let x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
+    if (g === 1 || g === 4 || g === 7) v[i * 3 + 1] = y - 0.024 * ss(0.05, 0.1, Math.abs(x)) * ss(0.775, 0.815, y);      // let the shoulders slope instead of peaking at the tips
+    if (!(g <= 2 || g === 10 || g === 13)) continue;
+    const hip = band(y, 0.3, 0.42, 0.48, 0.6), waist = band(y, 0.5, 0.62, 0.64, 0.76), chest = band(y, 0.64, 0.7, 0.78, 0.84), sh = band(y, 0.7, 0.78, 0.84, 0.88);
+    x *= 1 - 0.1 * hip + 0.1 * waist + 0.05 * sh;
+    if (z < -0.02) z = -0.02 + (z + 0.02) * (1 - 0.5 * band(y, 0.4, 0.47, 0.56, 0.62));      // seat
+    if (z > 0.045 && g === 1) z = 0.045 + (z - 0.045) * (1 - 0.4 * chest);                   // chest
+    z *= 1 + 0.06 * waist;
+    v[i * 3] = x; v[i * 3 + 2] = z;
+  }
+  return v;
+})();
 function bone(a0, b0, a1, b1, fat = 1, twist = 0) {
   const u0 = b0.clone().sub(a0), L0 = u0.length(); u0.normalize(); const u1 = b1.clone().sub(a1), L1 = u1.length(); u1.normalize();
   const q = new THREE.Quaternion().setFromUnitVectors(u0, u1); if (twist) q.premultiply(new THREE.Quaternion().setFromAxisAngle(u1, twist));
@@ -118,14 +135,16 @@ function figure(m, J, suit = 0, w = 1.25) {
   const tw = Math.atan2(new THREE.Vector3().crossVectors(l0, l1).dot(up1), l0.dot(l1)), torso = bone(hip0, sh0, hip1, sh1, 1.05, tw), tmp = new THREE.Vector3();
   const hq = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(J.tilt || [0, 0, 0]))), headT = (p, out) => out.copy(p).sub(BHEAD).applyQuaternion(hq).add(P.head);
   const neck1 = torso(BJ.Neck, new THREE.Vector3()).clone();
+  // keep the neck its natural length: the pose tables put the head too low for this mesh, which sank it between the shoulders. The corrected head goes back into J so hats and glasses follow it.
+  { const d = P.head.clone().sub(neck1), L = BHEAD.distanceTo(BJ.Neck); if (d.length() < L) { P.head.copy(neck1).addScaledVector(d.normalize(), L); J.head = P.head.toArray(); } }
   const footT = (rest, f1) => { const r0 = rest.clone(), sc = new THREE.Vector3(1.12, 1.1, 1.1); return (p, out) => out.copy(p).sub(r0).multiply(sc).add(f1); };
   const armUA = bone(BJ.LeftArm, BJ.LeftForeArm, P.shA, P.elA, 1.12), armLA = bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.1), armUB = bone(BJ.RightArm, BJ.RightForeArm, P.shB, P.elB, 1.12), armLB = bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.1);
   const T = [torso, torso, bone(BJ.Neck, BHEAD, neck1, P.head, 1.1), headT,
     armUA, armLA, bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.0), armUB, armLB, bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.0),
-    bone(BJ.LeftUpLeg, BJ.LeftLeg, P.hipA, P.kneeA, 1.1), bone(BJ.LeftLeg, BJ.LeftFoot, P.kneeA, P.footA, 1.14), footT(BJ.LeftFoot, P.footA),
-    bone(BJ.RightUpLeg, BJ.RightLeg, P.hipB, P.kneeB, 1.1), bone(BJ.RightLeg, BJ.RightFoot, P.kneeB, P.footB, 1.14), footT(BJ.RightFoot, P.footB)];
+    bone(BJ.LeftUpLeg, BJ.LeftLeg, P.hipA, P.kneeA, 1.04), bone(BJ.LeftLeg, BJ.LeftFoot, P.kneeA, P.footA, 1.1), footT(BJ.LeftFoot, P.footA),
+    bone(BJ.RightUpLeg, BJ.RightLeg, P.hipB, P.kneeB, 1.04), bone(BJ.RightLeg, BJ.RightFoot, P.kneeB, P.footB, 1.1), footT(BJ.RightFoot, P.footB)];
   const n = BODY.v.length / 3, pos = new Float32Array(n * 3), v = new THREE.Vector3(), o = new THREE.Vector3(), acc = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { v.set(BODY.v[i * 3], BODY.v[i * 3 + 1], BODY.v[i * 3 + 2]).multiplyScalar(FH); acc.set(0, 0, 0); for (let c = 0; c < 3; c++) { const wt = BODY.w[i * 3 + c]; if (wt) acc.addScaledVector(T[BODY.g[i * 3 + c]](v, o), wt); } pos[i * 3] = acc.x; pos[i * 3 + 1] = acc.y; pos[i * 3 + 2] = acc.z; }
+  for (let i = 0; i < n; i++) { v.set(BV[i * 3], BV[i * 3 + 1], BV[i * 3 + 2]).multiplyScalar(FH); acc.set(0, 0, 0); for (let c = 0; c < 3; c++) { const wt = BODY.w[i * 3 + c]; if (wt) acc.addScaledVector(T[BODY.g[i * 3 + c]](v, o), wt); } pos[i * 3] = acc.x; pos[i * 3 + 1] = acc.y; pos[i * 3 + 2] = acc.z; }
   // skin (head, hands) stays ink; everything else takes the coverall colour
   const skin = [], cloth = []; for (let t = 0; t < BODY.i.length; t += 3) { const g = BODY.g[BODY.i[t] * 3]; (g === 3 || g === 6 || g === 9 ? skin : cloth).push(BODY.i[t], BODY.i[t + 1], BODY.i[t + 2]); }
   [[skin, 0], [cloth, suit]].forEach(([idx, t]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); m.add(g.toNonIndexed(), { w, t }); });
