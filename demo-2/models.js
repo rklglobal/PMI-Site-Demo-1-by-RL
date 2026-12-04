@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GULF } from './gulf.js?v=9';
 import { BODY } from './body.js?v=1';
-import { EXC, VAC, CRANE, HAT } from './machines.js?v=1';
+import { EXC, VAC, CRANE, HAT, MIX } from './machines.js?v=2';
 
 /* Surface-sampled point clouds: models are built from real meshes, then particles are
    scattered over their triangles (area-weighted) and along feature edges. */
@@ -384,7 +384,7 @@ function civilWork() {
   [0.6, 0.75, 0.9].forEach(y => m.poly([[-0.18, g + y, -0.18], [0.18, g + y, -0.18], [0.18, g + y, 0.18], [-0.18, g + y, 0.18]], 1.2, true));
   for (let i = 0; i < 6; i++) { m.line([-0.45 + i * 0.18, g + 0.145, -0.45], [-0.45 + i * 0.18, g + 0.145, 0.45], 0.5); m.line([-0.45, g + 0.145, -0.45 + i * 0.18], [0.45, g + 0.145, -0.45 + i * 0.18], 0.5); } m.pop();
   // concrete mixer truck backed up to a formed slab, chute out
-  m.push([-2.0, 0, 1.5], [0, PI, 0]); mixerTruck(m, g, K); m.pop();
+  machine(m, MIX, [-0.41, g, 1.5], PI, K, 0.22, 1.3);
   m.push([1.42, 0, 1.6]); m.add(box(1.0, 0.09, 0.62), { p: [0, g + 0.045, 0], e: 3 });
   for (let i = 0; i <= 6; i++) m.line([-0.48 + i * 0.16, g + 0.1, -0.29], [-0.48 + i * 0.16, g + 0.1, 0.29], 0.7); for (let i = 0; i <= 4; i++) m.line([-0.48, g + 0.1, -0.28 + i * 0.14], [0.48, g + 0.1, -0.28 + i * 0.14], 0.7);
   [[-0.52, -0.33], [0.52, -0.33], [0.52, 0.33], [-0.52, 0.33]].forEach(([x, z]) => m.line([x, g, z], [x, g + 0.2, z], 1.5)); m.pop();
