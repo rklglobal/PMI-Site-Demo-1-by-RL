@@ -131,8 +131,8 @@ a{color:inherit}
 .xc h3{font-size:26px;text-transform:uppercase;letter-spacing:.6px}
 .xc p{margin:0;font-size:15px;color:var(--mut);transition:color .45s}
 .xc .o{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:12px;font:600 13px Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);transition:color .45s}
-.xc .o i{width:36px;height:36px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-style:normal;transform:rotate(-45deg);transition:transform .6s cubic-bezier(.22,1,.36,1),background .45s,border-color .45s}
-.xc:hover .o{color:var(--red)}.xc:hover .o i{transform:none;background:var(--red);border-color:var(--red);color:#fff}
+.xc .o i{width:36px;height:36px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-style:normal;transition:transform .6s cubic-bezier(.22,1,.36,1),background .45s,border-color .45s}
+.xc:hover .o{color:var(--red)}.xc:hover .o i{transform:translateX(4px);background:var(--red);border-color:var(--red);color:#fff}
 @media(max-width:900px){.xg{grid-template-columns:1fr}}
 </style>
 <section class="xp">
@@ -229,10 +229,11 @@ a{color:inherit}
 .crt>.wrap>p{color:var(--mut);max-width:640px;margin:0 auto 44px}
 .cg{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.cg>button{flex:0 0 calc((100% - 48px)/4)}
 .cg button{padding:30px 14px 22px;text-align:center}
-.stamp{width:82px;height:82px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--red);outline:1px dashed var(--red);outline-offset:4px;display:grid;place-items:center;font:700 30px/1 Oswald,sans-serif;color:var(--red);opacity:0;transform:scale(1.7) rotate(-18deg)}
-.stamp.sm{font-size:19px;letter-spacing:.5px}.stamp.xs{font-size:16px;letter-spacing:.3px}
-.cg button.in .stamp{animation:stamp .55s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d,0s)}
-@keyframes stamp{60%{opacity:1;transform:scale(.92) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+.stamp{width:82px;height:82px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--red);outline:1px dashed var(--red);outline-offset:4px;display:grid;place-items:center;font:700 30px/1 Oswald,sans-serif;color:var(--red);opacity:0;transform:scale(.85)}
+.stamp.sm{font-size:19px;letter-spacing:.5px}.logo-slot{height:82px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}.logo-slot img{max-height:82px;max-width:150px;object-fit:contain;display:block}
+.stamp.xs{font-size:16px;letter-spacing:.3px}
+.cg button.in .stamp{animation:stamp .8s cubic-bezier(.22,1,.36,1) forwards;animation-delay:var(--d,0s)}
+@keyframes stamp{to{opacity:1;transform:none}}
 .cg button:hover .stamp{background:var(--red);color:#fff}
 .cg h3{font-size:15px;letter-spacing:1.1px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
 .cg p{font-size:13.5px;color:var(--mut);margin:0 0 10px;transition:color .45s}
@@ -428,13 +429,13 @@ const FND=[
  {t:'Code &amp; spec compliance',ic:'code',s:'Meet or exceed requirements',h:'Code &amp; spec compliance',sub:'Compliance',p:'Every project is executed to meet or exceed client requirements, applicable codes and regulatory standards.',l:['Client specifications','Applicable codes and standards','Regulatory requirements']},
  {t:'Continuous improvement',ic:'loop',s:'Better on every job',h:'Continuous improvement',sub:'A culture, not a slogan',p:'PMI’s quality system builds a culture of continuous improvement in every employee, with procedures that direct work and workmanship toward quality and customer satisfaction.',l:['Lessons carried from job to job','Procedures refined as we grow','Customer satisfaction as the measure']}];
 const CERTS=[
- {k:'U',ic:'qual',t:'ASME “U” Stamp',s:'Pressure vessels',h:'ASME “U” Stamp',sub:'ASME Section VIII, Division 1',p:'Authorizes PMI to manufacture pressure vessels to ASME Section VIII, Division 1.',l:['Pressure vessel fabrication','Code-stamped and documented']},
- {k:'S',ic:'qual',t:'ASME “S” Stamp',s:'Power boilers &amp; boiler piping',h:'ASME “S” Stamp',sub:'ASME Section I',p:'Authorizes PMI to fabricate power boilers and boiler piping to ASME Section I.',l:['Boiler piping fabrication','Code-stamped and documented']},
- {k:'R',ic:'qual',t:'NBIC “R” Stamp',s:'Repairs &amp; alterations',h:'NBIC “R” Stamp',sub:'National Board Inspection Code',p:'Authorizes PMI to perform repairs and alterations to pressure-retaining items under the National Board Inspection Code.',l:['Repairs to pressure vessels','Alterations to pressure vessels','Documented per the NBIC']},
- {k:'CWI',ic:'eye',t:'AWS certified personnel',s:'Certified Welding Inspectors',h:'AWS CWI',sub:'Welding inspection',p:'PMI welding is inspected by AWS Certified Welding Inspectors (CWI).',l:['Welding inspection in shop and field','Inspections documented and traceable']},
- {k:'API',ic:'eye',t:'API inspection personnel',s:'API 510 / 570 / 653',h:'API inspectors',sub:'In-service inspection',p:'PMI inspection personnel are certified to API 510, 570 and 653.',l:['API 510 – pressure vessels','API 570 – piping','API 653 – aboveground storage tanks']},
- {k:'AMPP',ic:'eye',t:'AMPP (NACE) inspectors',s:'Certified coating inspectors',h:'AMPP coating inspectors',sub:'Formerly NACE',p:'PMI coatings work is inspected by AMPP (formerly NACE) certified coating inspectors.',l:['Surface preparation inspection','Coating application inspection','Inspections documented and traceable']},
- {k:'QP',ic:'qual',t:'SSPC QP1 &amp; QP3',s:'Protective coatings',h:'SSPC QP1 &amp; QP3',sub:'Protective coatings',p:'SSPC qualifications for the application of protective coatings in the field and in the shop.',l:['QP1 – field-applied protective coatings','QP3 – shop-applied protective coatings']}];
+ {k:'U',lg:'asme-u',ic:'qual',t:'ASME “U” Stamp',s:'Pressure vessels',h:'ASME “U” Stamp',sub:'ASME Section VIII, Division 1',p:'Authorizes PMI to manufacture pressure vessels to ASME Section VIII, Division 1.',l:['Pressure vessel fabrication','Code-stamped and documented']},
+ {k:'S',lg:'asme-s',ic:'qual',t:'ASME “S” Stamp',s:'Power boilers &amp; boiler piping',h:'ASME “S” Stamp',sub:'ASME Section I',p:'Authorizes PMI to fabricate power boilers and boiler piping to ASME Section I.',l:['Boiler piping fabrication','Code-stamped and documented']},
+ {k:'R',lg:'nb-r',ic:'qual',t:'NBIC “R” Stamp',s:'Repairs &amp; alterations',h:'NBIC “R” Stamp',sub:'National Board Inspection Code',p:'Authorizes PMI to perform repairs and alterations to pressure-retaining items under the National Board Inspection Code.',l:['Repairs to pressure vessels','Alterations to pressure vessels','Documented per the NBIC']},
+ {k:'CWI',lg:'aws',ic:'eye',t:'AWS certified personnel',s:'Certified Welding Inspectors',h:'AWS CWI',sub:'Welding inspection',p:'PMI welding is inspected by AWS Certified Welding Inspectors (CWI).',l:['Welding inspection in shop and field','Inspections documented and traceable']},
+ {k:'API',lg:'api',ic:'eye',t:'API inspection personnel',s:'API 510 / 570 / 653',h:'API inspectors',sub:'In-service inspection',p:'PMI inspection personnel are certified to API 510, 570 and 653.',l:['API 510 – pressure vessels','API 570 – piping','API 653 – aboveground storage tanks']},
+ {k:'AMPP',lg:'ampp',ic:'eye',t:'AMPP (NACE) inspectors',s:'Certified coating inspectors',h:'AMPP coating inspectors',sub:'Formerly NACE',p:'PMI coatings work is inspected by AMPP (formerly NACE) certified coating inspectors.',l:['Surface preparation inspection','Coating application inspection','Inspections documented and traceable']},
+ {k:'QP',lg:'sspc',ic:'qual',t:'SSPC QP1 &amp; QP3',s:'Protective coatings',h:'SSPC QP1 &amp; QP3',sub:'Protective coatings',p:'SSPC qualifications for the application of protective coatings in the field and in the shop.',l:['QP1 – field-applied protective coatings','QP3 – shop-applied protective coatings']}];
 const std=x=>head(x.sub,x.h)+P(x.p)+diagram(x.ic,x.l);
 
 /* ---------- render cards on the page ---------- */
@@ -442,8 +443,10 @@ document.getElementById('xg').innerHTML=XP.map((x,i)=>`<button class="mc xc" dat
 const stepsEl=document.getElementById('steps');
 stepsEl.insertAdjacentHTML('beforeend',STEPS.map((x,i)=>`<li data-r style="transition-delay:${i*.08}s"><button data-g="s" data-i="${i}"><div class="dot">${svg(x.ic)}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button></li>`).join(''));
 document.getElementById('fg').innerHTML=FND.map((x,i)=>`<button class="mc" data-r data-g="f" data-i="${i}" style="transition-delay:${i*.08}s"><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
-document.getElementById('cg').innerHTML=CERTS.map((x,i)=>`<button class="mc" data-g="c" data-i="${i}" style="--d:${i*.12}s"><div class="stamp${x.k.length>3?' xs':x.k.length>1?' sm':''}">${x.k}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
+document.getElementById('cg').innerHTML=CERTS.map((x,i)=>`<button class="mc" data-g="c" data-i="${i}" style="--d:${i*.12}s"><div class="stamp${x.k.length>3?' xs':x.k.length>1?' sm':''}" data-logo="${x.lg}">${x.k}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
 
+/* real certification logos: drop files in logos/ (png or svg); letter badge stays until a file exists */
+document.querySelectorAll('.stamp[data-logo]').forEach(st=>{const f=st.dataset.logo;const tryExt=(ex)=>{if(!ex.length)return;const im=new Image();im.alt='';im.onload=()=>{const d=document.createElement('div');d.className='logo-slot';d.appendChild(im);st.replaceWith(d)};im.onerror=()=>tryExt(ex.slice(1));im.src='logos/'+f+'.'+ex[0]};if(location.protocol!=='data:')tryExt(['svg','png'])});
 /* reveal on scroll */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -30px 0px'});
 document.querySelectorAll('[data-r],.rule,#cg button,#val,.qcx').forEach(el=>io.observe(el));
