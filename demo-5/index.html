@@ -117,6 +117,25 @@ a{color:inherit}
   </div>
 </section>
 
+<!-- ============ STATEMENT (right under the banner) ============ -->
+<style>
+.st{background:var(--ink);color:#fff;padding:clamp(40px,5vw,60px) 0}
+.st .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.st h2{font-size:clamp(22px,2.6vw,32px);text-transform:uppercase;border-left:4px solid var(--red);padding-left:20px;line-height:1.3}
+.st p{color:#b9bfc5;margin:0}
+.val{background:var(--gray);padding:44px 0;text-align:center}
+.val h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:4px;text-transform:uppercase}
+.val h2 span{display:inline-block;opacity:0;transform:translateY(20px);transition:.7s cubic-bezier(.2,.8,.2,1)}
+.val.in h2 span{opacity:1;transform:none}
+.val h2 span:nth-child(2){color:var(--red);transition-delay:.18s}.val h2 span:nth-child(3){transition-delay:.36s}
+@media(max-width:800px){.st .wrap{grid-template-columns:1fr;gap:18px}}
+</style>
+<section class="st">
+  <div class="wrap">
+    <h2 data-r>Quality isn't created during final inspection. It's built into every step of the work.</h2>
+    <p data-r>From planning to turnover, PMI delivers reliable, compliant, quality-driven results on every project, every time.</p>
+  </div>
+</section>
 <!-- ============ EXPLORE CARDS (Demo 2 cards, overlap the banner) ============ -->
 <style>
 .xp{position:relative;z-index:3;padding:56px 0 0}
@@ -251,25 +270,6 @@ a{color:inherit}
   </div>
 </section>
 
-<!-- ============ STATEMENT + VALUES ============ -->
-<style>
-.st{background:var(--ink);color:#fff;padding:clamp(40px,5vw,60px) 0}
-.st .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
-.st h2{font-size:clamp(20px,2.2vw,26px);text-transform:uppercase;border-left:4px solid var(--red);padding-left:20px;line-height:1.3}
-.st p{color:#b9bfc5;margin:0}
-.val{background:var(--gray);padding:44px 0;text-align:center}
-.val h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:4px;text-transform:uppercase}
-.val h2 span{display:inline-block;opacity:0;transform:translateY(20px);transition:.7s cubic-bezier(.2,.8,.2,1)}
-.val.in h2 span{opacity:1;transform:none}
-.val h2 span:nth-child(2){color:var(--red);transition-delay:.18s}.val h2 span:nth-child(3){transition-delay:.36s}
-@media(max-width:800px){.st .wrap{grid-template-columns:1fr;gap:18px}}
-</style>
-<section class="st">
-  <div class="wrap">
-    <h2 data-r>Quality isn't created during final inspection. It's built into every step of the work.</h2>
-    <p data-r>From planning to turnover, PMI delivers reliable, compliant, quality-driven results on every project, every time.</p>
-  </div>
-</section>
 <section class="val" id="val"><h2><span>People.</span> <span>Grit.</span> <span>Integrity.</span></h2></section>
 
 <!-- ============ FOOTER (matches live site) ============ -->
