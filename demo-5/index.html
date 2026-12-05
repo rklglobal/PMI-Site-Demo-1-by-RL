@@ -435,7 +435,9 @@ const cd=document.getElementById('cd'),cdb=document.getElementById('cdb'),SETS={
 let cur=null,last=null;
 const show=(g,i)=>{const L=SETS[g];i=(i+L.length)%L.length;cur={g,i};const x=L[i];
   cdb.innerHTML=(x.html?x.html():std(x))+(L.length>1?`<div class="nv"><button data-nav="-1">← ${L[(i-1+L.length)%L.length].t}</button><button data-nav="1">${L[(i+1)%L.length].t} →</button></div>`:'');
-  cdb.scrollTop=0;cd.classList.remove('go');void cd.offsetWidth;cd.classList.add('go')};
+  cdb.scrollTop=0;fitDia();cd.classList.remove('go');void cd.offsetWidth;cd.classList.add('go')};
+/* keep every diagram label inside its box: shrink the text until it fits */
+const fitDia=()=>cdb.querySelectorAll('.dia text').forEach(t=>{const r=t.previousElementSibling,max=+r.getAttribute('width')-28;let f=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize='';f=parseFloat(getComputedStyle(t).fontSize);while(t.getComputedTextLength()>max&&f>9){f-=.5;t.style.fontSize=f+'px'}});
 const open=(g,i,btn)=>{last=btn;show(g,i);cd.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>cd.querySelector('.x').focus({preventScroll:true}),50)};
 const close=()=>{cd.classList.remove('open');document.body.style.overflow='';last&&last.blur()};
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){show(cur.g,cur.i+ +n.dataset.nav);return}
