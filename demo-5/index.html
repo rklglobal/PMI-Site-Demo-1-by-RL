@@ -28,11 +28,11 @@ a{color:inherit}
 [data-r].in{opacity:1;transform:none;filter:none}
 /* one card system for every clickable card */
 .mc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;isolation:isolate;overflow:hidden;background:#fff;border:1px solid var(--line);transition:opacity 1s cubic-bezier(.22,1,.36,1),filter 1s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),box-shadow .6s cubic-bezier(.22,1,.36,1),border-color .4s,color .45s}
-.mc::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:translateY(101%);transition:transform .65s cubic-bezier(.22,1,.36,1)}
-.mc::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.22,1,.36,1) .05s}
-.mc:hover,.mc:focus-visible{transform:translateY(-8px);box-shadow:0 34px 60px -24px rgba(21,24,27,.45);border-color:var(--ink);color:#fff}
-.mc:hover::before,.mc:focus-visible::before,.mc:hover::after,.mc:focus-visible::after{transform:none}
-.mc:hover p,.mc:hover .o,.mc:focus-visible p{color:#c3c9cf!important}
+.mc::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 0% 100%,rgba(224,48,30,.09),transparent 60%);opacity:0;transition:opacity .6s cubic-bezier(.22,1,.36,1)}
+.mc::after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.22,1,.36,1) .05s}
+.mc:hover,.mc:focus-visible{transform:translateY(-8px);box-shadow:0 30px 60px -28px rgba(21,24,27,.35);border-color:transparent}
+.mc:hover::before,.mc:focus-visible::before{opacity:1}
+.mc:hover::after,.mc:focus-visible::after{transform:none}
 .mc:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .ri path,.ri circle{stroke-dasharray:1;stroke-dashoffset:0}
 .mc:hover .ri path,.mc:hover .ri circle{animation:redraw 1s cubic-bezier(.22,1,.36,1)}
@@ -131,7 +131,7 @@ a{color:inherit}
 .xc p{margin:0;font-size:15px;color:var(--mut);transition:color .45s}
 .xc .o{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:12px;font:600 13px Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);transition:color .45s}
 .xc .o i{width:36px;height:36px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-style:normal;transform:rotate(-45deg);transition:transform .6s cubic-bezier(.22,1,.36,1),background .45s,border-color .45s}
-.xc:hover .o{color:#fff}.xc:hover .o i{transform:none;background:var(--red);border-color:var(--red)}
+.xc:hover .o{color:var(--red)}.xc:hover .o i{transform:none;background:var(--red);border-color:var(--red);color:#fff}
 @media(max-width:900px){.xg{grid-template-columns:1fr}}
 </style>
 <section class="xp">
@@ -266,17 +266,17 @@ a{color:inherit}
 .crt h2{font-size:clamp(30px,3.4vw,42px);text-transform:uppercase}
 .crt .rule{margin:18px auto 14px}
 .crt>.wrap>p{color:var(--mut);max-width:640px;margin:0 auto 44px}
-.cg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.cg{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.cg>button{flex:0 0 calc((100% - 48px)/4)}
 .cg button{padding:30px 14px 22px;text-align:center}
 .stamp{width:82px;height:82px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--red);outline:1px dashed var(--red);outline-offset:4px;display:grid;place-items:center;font:700 30px/1 Oswald,sans-serif;color:var(--red);opacity:0;transform:scale(1.7) rotate(-18deg)}
-.stamp.sm{font-size:19px;letter-spacing:.5px}
+.stamp.sm{font-size:19px;letter-spacing:.5px}.stamp.xs{font-size:16px;letter-spacing:.3px}
 .cg button.in .stamp{animation:stamp .55s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d,0s)}
 @keyframes stamp{60%{opacity:1;transform:scale(.92) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
 .cg button:hover .stamp{background:var(--red);color:#fff}
 .cg h3{font-size:15px;letter-spacing:1.1px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
 .cg p{font-size:13.5px;color:var(--mut);margin:0 0 10px;transition:color .45s}
-@media(max-width:1100px){.cg{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.cg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.cg>button{flex-basis:calc((100% - 32px)/3)}}
+@media(max-width:560px){.cg>button{flex-basis:calc((100% - 16px)/2)}}
 </style>
 <section class="crt" id="certs">
   <div class="wrap">
@@ -443,7 +443,7 @@ const P=(t,i=2)=>`<p class="rv" style="--i:${i}">${t}</p>`;
 const groups=g=>`<div class="gp">${g.map(([h,a],k)=>`<div class="rv" style="--i:${k+2}"><h4>${h}</h4><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
 
 /* ---------- content (live site, Demo 2 and PMI brochure copy) ---------- */
-const CERT_ALL=['ASME “U” Certified (Pressure Vessels)','ASME “S” Certified (Power Boilers)','NBIC “R” Certified (Repairs &amp; Alterations)','API 510, 570 and 653 inspection personnel','AWS CWI inspection personnel','SSPC-QP 1: field-applied protective coatings','SSPC-QP 3: shop-applied protective coatings'];
+const CERT_ALL=['ASME “U” Certified (Pressure Vessels)','ASME “S” Certified (Power Boilers)','NBIC “R” Certified (Repairs &amp; Alterations)','API 510, 570 and 653 inspection personnel','AWS CWI inspection personnel','AMPP (NACE) certified coating inspectors','SSPC-QP 1: field-applied protective coatings','SSPC-QP 3: shop-applied protective coatings'];
 const XP=[
  {ic:'qual',k:'Quality',t:'Certifications',o:'Certified to build and repair',
   html:()=>head('Certifications','Certified to build and repair')+diagram('qual',CERT_ALL)+P('Code stamps held by the company, and certifications held by the people who inspect the work.',3)},
@@ -459,7 +459,7 @@ const STEPS=[
  {t:'Plan',ic:'plan',s:'ITPs built up front',h:'Plan the inspections',sub:'Inspection &amp; Test Plans',p:'Before work starts, comprehensive, standardized Inspection &amp; Test Plans (ITPs) define what gets inspected, when and how.',l:['Hold points identified up front','Inspection requirements defined for each activity','Verification methods agreed before work begins','Client specifications and codes built into the plan']},
  {t:'Receive',ic:'box',s:'Material traceability',h:'Receive &amp; trace material',sub:'Material traceability',p:'Traceability starts the moment material arrives on site or in the shop.',l:['Materials verified at receipt','Traceability kept from receipt through completion','Records tied to the work they go into']},
  {t:'Build',ic:'weld',s:'Welds tracked &amp; traced',h:'Build to the procedure',sub:'Controlled execution',p:'Work is performed under standardized operating procedures that give a consistent framework for planning, executing and verifying critical quality activities.',l:['Work follows controlled procedures','Welds tracked and traced','Hold points released before work proceeds']},
- {t:'Inspect',ic:'eye',s:'Certified inspectors',h:'Inspect at every hold point',sub:'Quality Control in the field',p:'This is where Quality Control lives. Certified inspectors verify the work as it is built and document every inspection.',l:['AWS Certified Welding Inspectors (CWI)','API 510 / 570 / 653 certified inspectors','Every inspection documented','Issues caught and corrected before work moves on']},
+ {t:'Inspect',ic:'eye',s:'Certified inspectors',h:'Inspect at every hold point',sub:'Quality Control in the field',p:'This is where Quality Control lives. Certified inspectors verify the work as it is built and document every inspection.',l:['AWS Certified Welding Inspectors (CWI)','API 510 / 570 / 653 certified inspectors','AMPP (NACE) certified coating inspectors','Every inspection documented','Issues caught and corrected before work moves on']},
  {t:'Test',ic:'gauge',s:'Testing documented',h:'Test &amp; verify',sub:'Testing activities',p:'Testing activities are planned in the ITP, witnessed as required and recorded as part of the project record.',l:['Testing per the ITP and client requirements','Results documented and traceable','Verified before turnover']},
  {t:'Turn over',ic:'doc',s:'Complete packages',h:'Turn over a complete package',sub:'Turnover &amp; documentation control',p:'Complete, accurate documentation packages are delivered for seamless turnover and future maintenance.',l:['Materials, welds, inspections and testing traced','Organized for seamless turnover','A record your team can use for future maintenance']}];
 const FND=[
@@ -472,6 +472,7 @@ const CERTS=[
  {k:'R',ic:'qual',t:'NBIC “R” Stamp',s:'Repairs &amp; alterations',h:'NBIC “R” Stamp',sub:'National Board Inspection Code',p:'Authorizes PMI to perform repairs and alterations to pressure-retaining items under the National Board Inspection Code.',l:['Repairs to pressure vessels','Alterations to pressure vessels','Documented per the NBIC']},
  {k:'CWI',ic:'eye',t:'AWS certified personnel',s:'Certified Welding Inspectors',h:'AWS CWI',sub:'Welding inspection',p:'PMI welding is inspected by AWS Certified Welding Inspectors (CWI).',l:['Welding inspection in shop and field','Inspections documented and traceable']},
  {k:'API',ic:'eye',t:'API inspection personnel',s:'API 510 / 570 / 653',h:'API inspectors',sub:'In-service inspection',p:'PMI inspection personnel are certified to API 510, 570 and 653.',l:['API 510 – pressure vessels','API 570 – piping','API 653 – aboveground storage tanks']},
+ {k:'AMPP',ic:'eye',t:'AMPP (NACE) inspectors',s:'Certified coating inspectors',h:'AMPP coating inspectors',sub:'Formerly NACE',p:'PMI coatings work is inspected by AMPP (formerly NACE) certified coating inspectors.',l:['Surface preparation inspection','Coating application inspection','Inspections documented and traceable']},
  {k:'QP',ic:'qual',t:'SSPC QP1 &amp; QP3',s:'Protective coatings',h:'SSPC QP1 &amp; QP3',sub:'Protective coatings',p:'SSPC qualifications for the application of protective coatings in the field and in the shop.',l:['QP1 – field-applied protective coatings','QP3 – shop-applied protective coatings']}];
 const std=x=>head(x.sub,x.h)+P(x.p)+diagram(x.ic,x.l);
 
@@ -480,7 +481,7 @@ document.getElementById('xg').innerHTML=XP.map((x,i)=>`<button class="mc xc" dat
 const stepsEl=document.getElementById('steps');
 stepsEl.insertAdjacentHTML('beforeend',STEPS.map((x,i)=>`<li data-r style="transition-delay:${i*.08}s"><button data-g="s" data-i="${i}"><div class="dot">${svg(x.ic)}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button></li>`).join(''));
 document.getElementById('fg').innerHTML=FND.map((x,i)=>`<button class="mc" data-r data-g="f" data-i="${i}" style="transition-delay:${i*.08}s"><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
-document.getElementById('cg').innerHTML=CERTS.map((x,i)=>`<button class="mc" data-g="c" data-i="${i}" style="--d:${i*.12}s"><div class="stamp${x.k.length>1?' sm':''}">${x.k}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
+document.getElementById('cg').innerHTML=CERTS.map((x,i)=>`<button class="mc" data-g="c" data-i="${i}" style="--d:${i*.12}s"><div class="stamp${x.k.length>3?' xs':x.k.length>1?' sm':''}">${x.k}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
 
 /* reveal on scroll */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -30px 0px'});
@@ -501,7 +502,7 @@ const show=(g,i)=>{const L=SETS[g];i=(i+L.length)%L.length;cur={g,i};const x=L[i
   cdb.innerHTML=(x.html?x.html():std(x))+(L.length>1?`<div class="nv"><button data-nav="-1">← ${L[(i-1+L.length)%L.length].t}</button><button data-nav="1">${L[(i+1)%L.length].t} →</button></div>`:'');
   cdb.scrollTop=0;cd.classList.remove('go');void cd.offsetWidth;cd.classList.add('go')};
 const open=(g,i,btn)=>{last=btn;show(g,i);cd.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>cd.querySelector('.x').focus({preventScroll:true}),50)};
-const close=()=>{cd.classList.remove('open');document.body.style.overflow='';last&&last.focus({preventScroll:true})};
+const close=()=>{cd.classList.remove('open');document.body.style.overflow='';last&&last.blur()};
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){show(cur.g,cur.i+ +n.dataset.nav);return}
   const b=e.target.closest('[data-g]');if(b){open(b.dataset.g,+b.dataset.i,b);return}if(e.target.closest('[data-close]'))close()});
 addEventListener('keydown',e=>{if(!cd.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(cur.g,cur.i+1);if(e.key==='ArrowLeft')show(cur.g,cur.i-1)});
