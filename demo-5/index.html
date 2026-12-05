@@ -381,8 +381,8 @@ const XP=[
  {ic:'qual',k:'Quality',t:'Certifications',o:'Stamped, certified, accountable',
   html:()=>head('Certifications','Credentials that carry weight')+P('Company code stamps cover what PMI is authorized to build and repair. Individual certifications cover the people inspecting it. Every job gets both.')+diagram('qual',CERT_ALL,3)},
  {ic:'mech',k:'Quality',t:'Welding capabilities',o:'Five processes, six metal families',
-  html:()=>head('Welding capabilities','Five processes. Six metal families.')+P('The right process for the joint, the metal and the location, shop or field. Every weld is made to a qualified procedure by a qualified welder, then inspected.')
-   +SH('Processes',3)+diagram('weld',['SMAW · stick: all-position shop and field welding','GTAW · TIG: root passes, alloy and small-bore piping','GMAW · MIG: high-deposition shop fabrication','FCAW · flux-core: structural and heavy-wall work','SAW · submerged arc: heavy-wall shop seams'],3)
+  html:()=>head('Welding capabilities','Five processes. Six metal families.')+P('Shop and field. Every weld is made to a qualified procedure by a qualified welder, then inspected.')
+   +SH('Processes',3)+diagram('weld',['SMAW · Shielded metal arc (stick)','GTAW · Gas tungsten arc (TIG)','GMAW · Gas metal arc (MIG)','FCAW · Flux-cored arc','SAW · Submerged arc'],3)
    +SH('Metals',9)+diagram('metal',['Carbon steel and low-temperature carbon steel','Chrome-moly alloy steels','Stainless and duplex steels','Nickel alloys: Inconel, Monel and Hastelloy','Titanium','Aluminum'],9)
    +SH('Built into every weld',16)+diagram('eye',['Procedures (WPS / PQR) qualified to ASME Section IX','Qualified welders with continuity maintained','Weld maps and weld logs for full traceability','Visual inspection by AWS Certified Welding Inspectors','NDE as required by the code of construction: VT, PT, MT, UT and RT'],16)},
  {ic:'star',k:'Quality',t:'Quality mission',o:'People. Grit. Integrity.',
