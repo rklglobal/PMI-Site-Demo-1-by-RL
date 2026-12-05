@@ -185,14 +185,15 @@ a{color:inherit}
 .steps{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0}
 .track{position:absolute;left:calc(100%/12);right:calc(100%/12);top:31px;height:3px;background:var(--line)}
 .track i{position:absolute;inset:0;background:var(--red);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .2s linear}
-.steps button{all:unset;cursor:pointer;display:block;text-align:center;position:relative;padding:0 6px 10px;border-radius:2px}
+.steps li{display:flex}
+.steps button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding:0 6px 10px;border-radius:2px}
 .steps button:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 .dot{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#fff;border:3px solid var(--line);display:grid;place-items:center;color:var(--mut);transition:.45s;position:relative}
 .dot svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .steps li.lit .dot{border-color:var(--red);color:var(--red);box-shadow:0 0 0 7px rgba(224,48,30,.1)}
 .steps button:hover .dot{background:var(--red);color:#fff;border-color:var(--red);transform:scale(1.06)}
 .steps h3{font-size:16px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
-.steps p{font-size:13.5px;color:var(--mut);margin:0 0 8px}
+.steps p{font-size:13.5px;color:var(--mut);margin:0 0 12px;flex:1}
 .more{font:600 12px Oswald,sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--red)}
 .more::after{content:" +"}
 @media(max-width:1000px){.prc .top{grid-template-columns:1fr;gap:14px}.steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}.track{display:none}}
