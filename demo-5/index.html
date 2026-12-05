@@ -243,7 +243,9 @@ a{color:inherit}
 .crt .rule{margin:18px auto 14px}
 .crt>.wrap>p{color:var(--mut);max-width:640px;margin:0 auto 44px}
 .cg{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.cg>button{flex:0 0 calc((100% - 48px)/4)}
-.cg button{padding:30px 14px 22px;text-align:center}
+.cg button{padding:30px 14px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.cg button .stamp,.cg button .logo-slot{flex:none}
+.cg button .more{margin-top:auto}
 .stamp{width:82px;height:82px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--red);outline:1px dashed var(--red);outline-offset:4px;display:grid;place-items:center;font:700 30px/1 Oswald,sans-serif;color:var(--red);opacity:0;transform:scale(.85)}
 .stamp.sm{font-size:19px;letter-spacing:.5px}.logo-slot{height:82px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}.logo-slot img{max-height:82px;max-width:150px;object-fit:contain;display:block}
 .stamp.xs{font-size:16px;letter-spacing:.3px}
@@ -251,7 +253,7 @@ a{color:inherit}
 @keyframes stamp{to{opacity:1;transform:none}}
 .cg button:hover .stamp{background:var(--red);color:#fff}
 .cg h3{font-size:15px;letter-spacing:1.1px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
-.cg p{font-size:13.5px;color:var(--mut);margin:0 0 10px;transition:color .45s}
+.cg p{font-size:13.5px;color:var(--mut);margin:0 0 14px;transition:color .45s}
 @media(max-width:1100px){.cg>button{flex-basis:calc((100% - 32px)/3)}}
 @media(max-width:560px){.cg>button{flex-basis:calc((100% - 16px)/2)}}
 </style>
