@@ -96,9 +96,10 @@ a{color:inherit}
 <!-- ============ HERO (same size & placement as live site) ============ -->
 <style>
 .hero{position:relative;color:#fff;background:#3a4650;overflow:hidden;min-height:460px}
-.hero .ph{position:absolute;inset:0;background:url("quality-hero.jpg") 50% 32%/cover no-repeat;transform:scale(1.08);animation:kb 14s cubic-bezier(.2,.6,.2,1) forwards}
+.hero .ph{position:absolute;inset:0;background:url("quality-hero.jpg") 50% 32%/cover no-repeat;transform:scale(1.08);animation:kb 14s cubic-bezier(.2,.6,.2,1) forwards;filter:brightness(1.1) saturate(1.05)}
 @keyframes kb{to{transform:scale(1)}}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(0,0,0,.62),rgba(0,0,0,.18) 70%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.58) 0%,rgba(0,0,0,.38) 35%,rgba(0,0,0,.06) 62%,rgba(0,0,0,0) 100%)}
+.hero h1,.hero p.sub{text-shadow:0 2px 18px rgba(0,0,0,.35)}
 .hero .hc{position:relative;z-index:2;max-width:800px;padding:80px 56px}
 .hero h1{font-size:64px;line-height:1;letter-spacing:.5px;text-transform:uppercase;margin:0 0 24px}
 .hero h1 .ln{display:block;white-space:nowrap;clip-path:inset(0 -100vw 0 0)}
@@ -136,46 +137,6 @@ a{color:inherit}
 </style>
 <section class="xp">
   <div class="wrap xg" id="xg"></div>
-</section>
-
-<!-- ============ QC vs QA ============ -->
-<style>
-.qc{padding:80px 0}
-.qc .grid{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(30px,5vw,70px);align-items:center}
-.qc h2{font-size:clamp(30px,3.6vw,44px)}
-.qc p{color:var(--mut);max-width:520px}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.vs article{padding:28px 26px;border:1px solid var(--line);background:#fff;position:relative;overflow:hidden}
-.vs .qa{background:var(--gray);color:var(--mut)}
-.vs .qa h3{color:#7b838b}
-.vs .qcx{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 22px 44px rgba(21,24,27,.22)}
-.vs .qcx::after{content:"";position:absolute;left:0;top:0;height:4px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform 1s .5s}
-.vs .qcx.in::after{transform:none}
-.vs h3{font-size:22px;text-transform:uppercase;margin-bottom:6px}
-.vs .k{font:600 12px Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;display:block}
-.vs .qcx .k{color:#ff6a55}
-.vs ul{list-style:none;padding:0;margin:0;font-size:15px}
-.vs li{padding:7px 0 7px 26px;position:relative;border-top:1px solid rgba(127,127,127,.18)}
-.vs li::before{content:"";position:absolute;left:2px;top:15px;width:10px;height:10px;border-radius:50%;border:2px solid currentColor;opacity:.5}
-.vs .qcx li::before{border:0;opacity:1;width:12px;height:7px;top:13px;border-left:2px solid #ff6a55;border-bottom:2px solid #ff6a55;transform:rotate(-45deg);border-radius:0}
-@media(max-width:900px){.qc .grid{grid-template-columns:1fr}}
-@media(max-width:560px){.vs{grid-template-columns:1fr}}
-</style>
-<section class="qc">
-  <div class="wrap grid">
-    <div data-r>
-      <p class="eb">Control, not just assurance</p>
-      <h2>Quality Assurance checks the system. Quality Control checks the work.</h2>
-      <div class="rule"></div>
-      <p>PMI is a Quality Control organization. Our certified inspectors are on the job verifying the work as it is built, at every hold point, before it moves forward. Quality isn't promised on paper and checked at the end; it is inspected, documented and released step by step.</p>
-    </div>
-    <div class="vs">
-      <article class="qa" data-r><span class="k">Quality Assurance</span><h3>Plans &amp; audits</h3>
-        <ul><li>Writes the plan</li><li>Audits the process</li><li>Reviews records after the fact</li></ul></article>
-      <article class="qcx" data-r><span class="k">Quality Control · PMI</span><h3>Inspects &amp; verifies</h3>
-        <ul><li>Certified inspectors in the field</li><li>Hold points released before work proceeds</li><li>Every inspection documented as it happens</li><li>Defects caught and corrected on the spot</li></ul></article>
-    </div>
-  </div>
 </section>
 
 <!-- ============ MISSION ============ -->
