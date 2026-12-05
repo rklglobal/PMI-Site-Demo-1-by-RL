@@ -24,8 +24,19 @@ a{color:inherit}
 .wrap .eb{color:var(--red)}
 .rule{width:56px;height:3px;background:var(--red);margin:18px 0 22px;transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.8,.2,1) .2s}
 .in .rule,.rule.in{transform:scaleX(1)}
-[data-r]{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
-[data-r].in{opacity:1;transform:none}
+[data-r]{opacity:0;transform:translateY(30px);filter:blur(6px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1),filter 1s cubic-bezier(.22,1,.36,1)}
+[data-r].in{opacity:1;transform:none;filter:none}
+/* one card system for every clickable card */
+.mc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;isolation:isolate;overflow:hidden;background:#fff;border:1px solid var(--line);transition:opacity 1s cubic-bezier(.22,1,.36,1),filter 1s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),box-shadow .6s cubic-bezier(.22,1,.36,1),border-color .4s,color .45s}
+.mc::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:translateY(101%);transition:transform .65s cubic-bezier(.22,1,.36,1)}
+.mc::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.22,1,.36,1) .05s}
+.mc:hover,.mc:focus-visible{transform:translateY(-8px);box-shadow:0 34px 60px -24px rgba(21,24,27,.45);border-color:var(--ink);color:#fff}
+.mc:hover::before,.mc:focus-visible::before,.mc:hover::after,.mc:focus-visible::after{transform:none}
+.mc:hover p,.mc:hover .o,.mc:focus-visible p{color:#c3c9cf!important}
+.mc:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.ri path,.ri circle{stroke-dasharray:1;stroke-dashoffset:0}
+.mc:hover .ri path,.mc:hover .ri circle{animation:redraw 1s cubic-bezier(.22,1,.36,1)}
+@keyframes redraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-r]{opacity:1;transform:none}.rule{transform:none}}
 </style>
 </head>
@@ -108,20 +119,19 @@ a{color:inherit}
 <!-- ============ EXPLORE CARDS (Demo 2 cards, overlap the banner) ============ -->
 <style>
 .xp{position:relative;z-index:3;padding:56px 0 0}
-.xg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.xg button{all:unset;cursor:pointer;position:relative;display:grid;grid-template-columns:64px 1fr;gap:4px 18px;align-items:center;background:#fff;padding:26px 26px 24px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(21,24,27,.08);overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.xg button::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.xg button:hover{transform:translateY(-6px);box-shadow:0 26px 54px rgba(21,24,27,.22)}
-.xg button:hover::before,.xg button:focus-visible::before{transform:none}
-.xg button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.xg .ri{grid-row:span 3;width:64px;height:64px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;color:var(--red);transition:.35s}
-.xg button:hover .ri{background:var(--red);color:#fff}
-.xg .ri svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.xg small{font:600 12px Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--red)}
-.xg h3{font-size:22px;text-transform:uppercase;letter-spacing:.6px}
-.xg span.o{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
-.xg span.o::after{content:"→";color:var(--red);transition:transform .3s}
-.xg button:hover span.o::after{transform:translateX(5px)}
+.xg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.xc{display:flex;flex-direction:column;gap:10px;padding:34px 32px 30px;min-height:250px}
+.xc .num{position:absolute;top:22px;right:28px;font:700 48px/1 Oswald,sans-serif;color:transparent;-webkit-text-stroke:1px rgba(21,24,27,.18);transition:-webkit-text-stroke-color .45s}
+.xc:hover .num{-webkit-text-stroke-color:rgba(224,48,30,.75)}
+.xc .ri{width:58px;height:58px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;color:var(--red);margin-bottom:12px;transition:background .45s,color .45s,transform .6s cubic-bezier(.22,1,.36,1)}
+.xc:hover .ri{background:var(--red);color:#fff;transform:scale(1.06)}
+.ri svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.xc small{font:600 12px Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--red)}
+.xc h3{font-size:26px;text-transform:uppercase;letter-spacing:.6px}
+.xc p{margin:0;font-size:15px;color:var(--mut);transition:color .45s}
+.xc .o{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:12px;font:600 13px Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);transition:color .45s}
+.xc .o i{width:36px;height:36px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-style:normal;transform:rotate(-45deg);transition:transform .6s cubic-bezier(.22,1,.36,1),background .45s,border-color .45s}
+.xc:hover .o{color:#fff}.xc:hover .o i{transform:none;background:var(--red);border-color:var(--red)}
 @media(max-width:900px){.xg{grid-template-columns:1fr}}
 </style>
 <section class="xp">
@@ -241,12 +251,9 @@ a{color:inherit}
 <style>
 .fnd{padding:0 0 80px}
 .fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.fg button{all:unset;cursor:pointer;display:block;background:var(--gray);padding:26px 26px 22px;border-left:3px solid var(--red);transition:.3s}
-.fg button:hover{background:var(--ink);color:#fff;transform:translateY(-4px)}
-.fg button:hover p{color:#c9ced3}
-.fg button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.fg button{display:block;background:var(--gray);padding:28px 28px 24px}
 .fg h3{font-size:18px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
-.fg p{font-size:14.5px;color:var(--mut);margin:0 0 12px;transition:color .3s}
+.fg p{font-size:14.5px;color:var(--mut);margin:0 0 12px;transition:color .45s}
 @media(max-width:860px){.fg{grid-template-columns:1fr}}
 </style>
 <section class="fnd">
@@ -260,16 +267,14 @@ a{color:inherit}
 .crt .rule{margin:18px auto 14px}
 .crt>.wrap>p{color:var(--mut);max-width:640px;margin:0 auto 44px}
 .cg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-.cg button{all:unset;cursor:pointer;background:#fff;border:1px solid var(--line);padding:30px 14px 22px;text-align:center;transition:transform .35s,box-shadow .35s}
-.cg button:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(21,24,27,.12)}
-.cg button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.cg button{padding:30px 14px 22px;text-align:center}
 .stamp{width:82px;height:82px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--red);outline:1px dashed var(--red);outline-offset:4px;display:grid;place-items:center;font:700 30px/1 Oswald,sans-serif;color:var(--red);opacity:0;transform:scale(1.7) rotate(-18deg)}
 .stamp.sm{font-size:19px;letter-spacing:.5px}
 .cg button.in .stamp{animation:stamp .55s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d,0s)}
 @keyframes stamp{60%{opacity:1;transform:scale(.92) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
 .cg button:hover .stamp{background:var(--red);color:#fff}
 .cg h3{font-size:15px;letter-spacing:1.1px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
-.cg p{font-size:13.5px;color:var(--mut);margin:0 0 10px}
+.cg p{font-size:13.5px;color:var(--mut);margin:0 0 10px;transition:color .45s}
 @media(max-width:1100px){.cg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.cg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -372,6 +377,7 @@ a{color:inherit}
 .cd .eb{margin-bottom:10px}
 .cd h3{font-size:clamp(34px,4.6vw,56px);line-height:1;text-transform:uppercase;margin-bottom:18px}
 .cd p{color:#3e454c;line-height:1.7;margin:0 0 16px}
+.cd h4.sh{font-size:19px;text-transform:uppercase;letter-spacing:1px;margin:26px 0 4px;display:flex;align-items:center;gap:12px}.cd h4.sh::before{content:"";width:22px;height:2px;background:var(--red)}
 .cd p.bond{font:700 20px/1.3 Oswald,sans-serif;color:var(--ink)}.cd p.bond span{color:var(--red)}
 .dia{width:100%;height:auto;margin:6px 0 22px;overflow:visible;display:block}
 .dia .br{fill:none;stroke:var(--red);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1}
@@ -380,7 +386,7 @@ a{color:inherit}
 .dia .ic{fill:none;stroke:var(--red);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .cd.go .dia .br{animation:draw 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.35s + var(--i) * .14s)}
 .cd.go .dia rect,.cd.go .dia text,.cd.go .dia .ic{animation:fade .7s forwards;animation-delay:calc(.7s + var(--i) * .14s)}
-.cd.go .rv{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--i,0) * .08s)}
+.cd.go .rv{animation:rise .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.15s + var(--i,0) * .14s)}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -416,20 +422,22 @@ const I={
  mech:'<path d="M3 16h7a3 3 0 0 0 3-3V8a3 3 0 0 1 3-3h5M3 13v6M21 2v6"/>',
  book:'<path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7"/><path d="M20 4v14h-7"/>',
  code:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>',
- loop:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>'};
-const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+ loop:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>',
+ metal:'<path d="M3 15l4-8h10l4 8z"/><path d="M3 15v3h18v-3M8 11h8"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${I[k].replace(/<(path|circle)/g,'<$1 pathLength="1"')}</svg>`;
 const esc=t=>t;
 
 /* Demo 2 line diagram: icon -> branches that draw themselves -> one box per item */
-function diagram(icon,items){
+function diagram(icon,items,off=0){
   const n=innerWidth<640,X0=n?52:92,BX=n?24:38,RX=n?96:190,RW=n?354:490,VW=n?460:700;
   const rh=62,H=Math.max(items.length*rh,150),mid=H/2;let s=`<svg class="dia" viewBox="0 0 ${VW} ${H}" style="max-width:${VW}px">`;
-  s+=`<g class="ic" style="--i:0" transform="translate(${n?6:18} ${mid-(n?20:30)}) scale(${n?1.7:2.5})">${I[icon]}</g>`;
+  s+=`<g class="ic" style="--i:${off}" transform="translate(${n?6:18} ${mid-(n?20:30)}) scale(${n?1.7:2.5})">${I[icon]}</g>`;
   items.forEach((t,i)=>{const y=rh*i+rh/2,up=y<mid,flat=Math.abs(y-mid)<1;
     const d=flat?`M${X0} ${mid}H${RX}`:`M${X0} ${mid}H${X0+BX}a12 12 0 0 ${up?0:1} 12 ${up?-12:12}V${up?y+12:y-12}a12 12 0 0 ${up?1:0} 12 ${up?-12:12}H${RX}`;
-    s+=`<path class="br" style="--i:${i+1}" pathLength="1" d="${d}"/><rect style="--i:${i+1}" x="${RX}" y="${y-22}" width="${RW}" height="44" rx="6"/><text style="--i:${i+1}" x="${RX+14}" y="${y+5}">${t}</text>`});
+    s+=`<path class="br" style="--i:${off+i+1}" pathLength="1" d="${d}"/><rect style="--i:${off+i+1}" x="${RX}" y="${y-22}" width="${RW}" height="44" rx="6"/><text style="--i:${off+i+1}" x="${RX+14}" y="${y+5}">${t}</text>`});
   return s+'</svg>';
 }
+const SH=(t,i)=>`<h4 class="sh rv" style="--i:${i}">${t}</h4>`;
 const head=(eb,t)=>`<p class="eb rv">${eb}</p><h3 class="rv" id="cdt" style="--i:1">${t}</h3>`;
 const P=(t,i=2)=>`<p class="rv" style="--i:${i}">${t}</p>`;
 const groups=g=>`<div class="gp">${g.map(([h,a],k)=>`<div class="rv" style="--i:${k+2}"><h4>${h}</h4><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
@@ -440,7 +448,10 @@ const XP=[
  {ic:'qual',k:'Quality',t:'Certifications',o:'Certified to build and repair',
   html:()=>head('Certifications','Certified to build and repair')+diagram('qual',CERT_ALL)+P('Code stamps held by the company, and certifications held by the people who inspect the work.',3)},
  {ic:'mech',k:'Quality',t:'Welding capabilities',o:'Metals and processes',
-  html:()=>head('Welding capabilities','Metals and processes')+P('Shop and field welding inspected by AWS Certified Welding Inspectors, with welds traced from fit-up through final inspection and turnover.')+groups([['Metals',['Carbon steel','Stainless steel','Nickel alloys','Chrome','Titanium','Aluminum']],['Processes',['SMAW (stick)','GMAW (MIG)','GTAW (TIG)','FCAW (flux-core)','SAW (submerged arc)']]])},
+  html:()=>head('Welding capabilities','Metals and processes')+P('Shop and field welding to qualified procedures, inspected by AWS Certified Welding Inspectors and traced from fit-up through final inspection and turnover.')
+   +SH('Processes',3)+diagram('weld',['SMAW · stick: all-position shop and field welding','GTAW · TIG: root passes, alloy and small-bore piping','GMAW · MIG: high-deposition shop fabrication','FCAW · flux-core: structural and heavy-wall work','SAW · submerged arc: heavy-wall shop seams'],3)
+   +SH('Metals',9)+diagram('metal',['Carbon steel and low-temperature carbon steel','Chrome-moly alloy steels','Stainless steels and duplex stainless','Nickel alloys','Titanium','Aluminum'],9)
+   +SH('Built into every weld',16)+diagram('eye',['Procedures (WPS / PQR) qualified to ASME Section IX','Qualified welders with continuity maintained','Weld maps and weld logs for full traceability','Visual inspection by AWS Certified Welding Inspectors','NDE: VT, PT, MT, UT and RT'],16)},
  {ic:'star',k:'Quality',t:'Quality mission',o:'First-class workmanship',
   html:()=>head('Our quality mission','First-class workmanship')+P('PMI’s quality system builds a culture of continuous improvement in every employee, with procedures that direct work and workmanship toward quality and customer satisfaction.')+diagram('qual',['Top-class workmanship','A safe project','A timely project'])+`<p class="bond rv" style="--i:4">That is the promise on every job. <span>Our word is our bond.</span></p>`}];
 
@@ -465,11 +476,11 @@ const CERTS=[
 const std=x=>head(x.sub,x.h)+P(x.p)+diagram(x.ic,x.l);
 
 /* ---------- render cards on the page ---------- */
-document.getElementById('xg').innerHTML=XP.map((x,i)=>`<button data-r data-g="x" data-i="${i}" style="transition-delay:${i*.12}s"><span class="ri">${svg(x.ic)}</span><small>${x.k}</small><h3>${x.t}</h3><span class="o">${x.o}</span></button>`).join('');
+document.getElementById('xg').innerHTML=XP.map((x,i)=>`<button class="mc xc" data-r data-g="x" data-i="${i}" style="transition-delay:${i*.12}s"><span class="num">0${i+1}</span><span class="ri">${svg(x.ic)}</span><small>${x.k}</small><h3>${x.t}</h3><p>${x.o}</p><span class="o">Explore <i>→</i></span></button>`).join('');
 const stepsEl=document.getElementById('steps');
 stepsEl.insertAdjacentHTML('beforeend',STEPS.map((x,i)=>`<li data-r style="transition-delay:${i*.08}s"><button data-g="s" data-i="${i}"><div class="dot">${svg(x.ic)}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button></li>`).join(''));
-document.getElementById('fg').innerHTML=FND.map((x,i)=>`<button data-r data-g="f" data-i="${i}" style="transition-delay:${i*.08}s"><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
-document.getElementById('cg').innerHTML=CERTS.map((x,i)=>`<button data-g="c" data-i="${i}" style="--d:${i*.12}s"><div class="stamp${x.k.length>1?' sm':''}">${x.k}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
+document.getElementById('fg').innerHTML=FND.map((x,i)=>`<button class="mc" data-r data-g="f" data-i="${i}" style="transition-delay:${i*.08}s"><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
+document.getElementById('cg').innerHTML=CERTS.map((x,i)=>`<button class="mc" data-g="c" data-i="${i}" style="--d:${i*.12}s"><div class="stamp${x.k.length>1?' sm':''}">${x.k}</div><h3>${x.t}</h3><p>${x.s}</p><span class="more">Details</span></button>`).join('');
 
 /* reveal on scroll */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -30px 0px'});
