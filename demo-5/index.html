@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(localStorage.getItem('pmi-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quality Control – PMI</title>
@@ -15,7 +14,7 @@
    COLOUR/TYPE: white + #F4F5F6 bands, ink #15181B, PMI red #E0301E; Oswald caps headings, Inter body.
    LAYOUT: matches antoniom265.sg-host.com/quality section order, with smooth pop-up detail boxes. */
 :root{color-scheme:light;--red:#E0301E;--red2:#b9230f;--ink:#15181B;--mut:#5b636b;--gray:#F4F5F6;--line:#e3e6e9;--card:#fff;--bg:#fff;--deep:#15181B;--body:#3e454c;--stroke:rgba(17,19,22,.22);--max:1236px}
-html[data-theme=dark]{color-scheme:dark;--ink:#EDEFF1;--mut:#9aa3ab;--gray:#111417;--line:#2a3036;--card:#1a1e22;--bg:#0b0d0f;--deep:#050607;--body:#c3c9ce;--stroke:rgba(237,239,241,.22)}
+html[data-pmi-mode=dark]{color-scheme:dark;--ink:#EDEFF1;--mut:#9aa3ab;--gray:#111417;--line:#2a3036;--card:#1a1e22;--bg:#0b0d0f;--deep:#050607;--body:#c3c9ce;--stroke:rgba(237,239,241,.22)}
 html.tt *,html.tt *::before,html.tt *::after{transition:background-color .45s,border-color .45s,color .45s,fill .45s,stroke .45s!important}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
@@ -54,7 +53,7 @@ a{color:inherit}
 .tg{all:unset;box-sizing:border-box;cursor:pointer;margin-left:30px;flex:none;position:relative;width:58px;height:30px;border-radius:30px;background:var(--gray);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:var(--mut)}
 .tg svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;position:relative;z-index:1;transition:color .4s}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--red);box-shadow:0 2px 6px rgba(224,48,30,.35);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
-.tg .su{color:#fff}html[data-theme=dark] .tg .su{color:var(--mut)}html[data-theme=dark] .tg .mo{color:#fff}html[data-theme=dark] .tg::after{transform:translateX(28px)}
+.tg .su{color:#fff}html[data-pmi-mode=dark] .tg .su{color:var(--mut)}html[data-pmi-mode=dark] .tg .mo{color:#fff}html[data-pmi-mode=dark] .tg::after{transform:translateX(28px)}
 .tg:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .nav>div{position:relative}
 .nav a.t{font:600 14px/22.4px Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;padding:4px 0;display:inline-block;position:relative}
@@ -467,7 +466,7 @@ document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(
 addEventListener('keydown',e=>{if(!cd.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(cur.g,cur.i+1);if(e.key==='ArrowLeft')show(cur.g,cur.i-1)});
 }
 </script>
-<script>(()=>{const h=document.documentElement,b=document.getElementById('tg');const sync=()=>b.setAttribute('aria-checked',h.dataset.theme==='dark');sync();
-b.addEventListener('click',()=>{h.classList.add('tt');h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';sync();try{localStorage.setItem('pmi-theme',h.dataset.theme)}catch(e){}setTimeout(()=>h.classList.remove('tt'),500)})})()</script>
+<script>(()=>{const h=document.documentElement,b=document.getElementById('tg');h.dataset.pmiMode='light';try{localStorage.removeItem('pmi-theme')}catch(e){}const sync=()=>b.setAttribute('aria-checked',h.dataset.pmiMode==='dark');sync();
+b.addEventListener('click',()=>{h.classList.add('tt');h.dataset.pmiMode=h.dataset.pmiMode==='dark'?'light':'dark';sync();setTimeout(()=>h.classList.remove('tt'),500)})})()</script>
 </body>
 </html>
