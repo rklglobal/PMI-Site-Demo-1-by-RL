@@ -107,13 +107,13 @@ a{color:inherit}
 .hero h1 .ln:nth-child(2)>span{color:var(--red);animation-delay:.35s}
 @keyframes up{to{transform:none}}
 .hero p.sub{max-width:460px;color:#e0e4e8;font-size:16px;line-height:1.6;margin:0}
-@media(max-width:700px){.hero{min-height:0}.hero .hc{padding:56px 22px}.hero h1{font-size:clamp(30px,9vw,44px)}}
+@media(max-width:700px){.hero{min-height:0}.hero .hc{padding:56px 22px}.hero h1{font-size:clamp(24px,8vw,44px)}.hero p.sub br{display:block}}
 </style>
 <section class="hero" id="top">
   <div class="ph"></div>
   <div class="hc">
     <h1><span class="ln"><span>Quality Control.</span></span><span class="ln"><span>Our word is our bond.</span></span></h1>
-    <p class="sub" data-r>Quality isn't created during final inspection. It's built into every step of the work.</p>
+    <p class="sub" data-r>Quality isn't created during final inspection.<br>It's built into every step of the work.</p>
   </div>
 </section>
 
@@ -414,6 +414,9 @@ document.getElementById('cg').innerHTML=CERTS.map((x,i)=>`<button class="mc" dat
 
 /* real certification logos: drop files in logos/ (png or svg); letter badge stays until a file exists */
 document.querySelectorAll('.stamp[data-logo]').forEach(st=>{const f=st.dataset.logo;const tryExt=(ex)=>{if(!ex.length)return;const im=new Image();im.alt='';im.onload=()=>{const d=document.createElement('div');d.className='logo-slot';d.appendChild(im);st.replaceWith(d)};im.onerror=()=>tryExt(ex.slice(1));im.src='logos/'+f+'.'+ex[0]};if(location.protocol!=='data:')tryExt(['svg','png'])});
+/* keep each headline line on one line: shrink the headline if a line is wider than the space */
+const fitH1=()=>{const h=document.querySelector('.hero h1');if(!h)return;h.style.fontSize='';const W=h.clientWidth;let f=parseFloat(getComputedStyle(h).fontSize);const wide=()=>[...h.querySelectorAll('.ln>span')].some(sp=>{const r=document.createRange();r.selectNodeContents(sp);return r.getBoundingClientRect().width>W});while(wide()&&f>18){f-=1;h.style.fontSize=f+'px'}};
+(document.fonts?document.fonts.ready:Promise.resolve()).then(fitH1);addEventListener('resize',fitH1);
 /* reveal on scroll */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -30px 0px'});
 document.querySelectorAll('[data-r],.rule,#cg button,#val,.qcx').forEach(el=>io.observe(el));
