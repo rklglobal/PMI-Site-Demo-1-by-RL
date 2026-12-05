@@ -385,7 +385,7 @@ const groups=g=>`<div class="gp">${g.map(([h,a],k)=>`<div class="rv" style="--i:
 const CERT_ALL=['ASME “U” Certified (Pressure Vessels)','ASME “S” Certified (Power Boilers)','NBIC “R” Certified (Repairs &amp; Alterations)','API 510, 570 and 653 inspection personnel','AWS CWI inspection personnel','AMPP (NACE) certified coating inspectors','SSPC-QP 1: field-applied protective coatings','SSPC-QP 3: shop-applied protective coatings'];
 const XP=[
  {ic:'qual',k:'Quality',t:'Certifications',o:'Stamped, certified, accountable',
-  html:()=>head('Certifications','Credentials that carry weight')+P('Company code stamps cover what PMI is authorized to build and repair. Individual certifications cover the people inspecting it. Every job gets both.')+diagram('qual',CERT_ALL,3)},
+  html:()=>head('Certifications','Credentials that carry weight')+P('PMI&rsquo;s code stamps cover what we&rsquo;re authorized to build and repair. Our quality team carries API, AWS and AMPP certifications to inspect it.')+diagram('qual',CERT_ALL,3)},
  {ic:'mech',k:'Quality',t:'Welding capabilities',o:'Five processes, six metal families',
   html:()=>head('Welding capabilities','Five processes. Six metal families.')+P('Shop and field. Every weld is made to a qualified procedure by a qualified welder, then inspected.')
    +SH('Processes',3)+diagram('weld',['SMAW · Shielded metal arc (stick)','GTAW · Gas tungsten arc (TIG)','GMAW · Gas metal arc (MIG)','FCAW · Flux-cored arc','SAW · Submerged arc'],3)
