@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GULF } from './gulf.js?v=9';
 import { BODY } from './body.js?v=1';
-import { EXC, VAC, CRANE, HAT, MIX } from './machines.js?v=2';
+import { EXC, VAC, CRANE, HAT, MIX } from './machines.js?v=3';
 
 /* Surface-sampled point clouds: models are built from real meshes, then particles are
    scattered over their triangles (area-weighted) and along feature edges. */
@@ -111,11 +111,12 @@ const BV = (() => {
     const g = BODY.g[i * 3]; let x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
     if (g === 1 || g === 4 || g === 7) v[i * 3 + 1] = y - 0.024 * ss(0.05, 0.1, Math.abs(x)) * ss(0.775, 0.815, y);      // let the shoulders slope instead of peaking at the tips
     if (!(g <= 2 || g === 10 || g === 13)) continue;
-    const hip = band(y, 0.3, 0.42, 0.48, 0.6), waist = band(y, 0.5, 0.62, 0.64, 0.76), chest = band(y, 0.64, 0.7, 0.78, 0.84), sh = band(y, 0.7, 0.78, 0.84, 0.88);
-    x *= 1 - 0.1 * hip + 0.1 * waist + 0.05 * sh;
+    const waist = band(y, 0.5, 0.62, 0.64, 0.76), chest = band(y, 0.64, 0.7, 0.78, 0.84);
+    // width profile up the body: hips in, waist out to a straight male trunk, chest and shoulders broader
+    { const prof = [[0.28, 1], [0.4, 0.92], [0.5, 0.93], [0.58, 1.03], [0.66, 1.12], [0.74, 1.14], [0.82, 1.12], [0.9, 1]]; let f = 1; for (let k = 0; k < prof.length - 1; k++) if (y >= prof[k][0] && y <= prof[k + 1][0]) { const t = ss(prof[k][0], prof[k + 1][0], y); f = prof[k][1] + (prof[k + 1][1] - prof[k][1]) * t; } x *= f; }
     if (z < -0.02) z = -0.02 + (z + 0.02) * (1 - 0.5 * band(y, 0.4, 0.47, 0.56, 0.62));      // seat
     if (z > 0.045 && g === 1) z = 0.045 + (z - 0.045) * (1 - 0.4 * chest);                   // chest
-    z *= 1 + 0.06 * waist;
+    z *= 1 + 0.08 * waist + 0.06 * chest;
     v[i * 3] = x; v[i * 3 + 2] = z;
   }
   return v;
@@ -129,6 +130,11 @@ function bone(a0, b0, a1, b1, fat = 1, twist = 0) {
 function figure(m, J, suit = 0, w = 1.25) {
   // the rest mesh's +x side is the figure's own left; the pose tables call the +x side "R"
   const P = { hipA: V3(J.hipR), kneeA: V3(J.kneeR), footA: V3(J.footR), shA: V3(J.shR), elA: V3(J.elR), hdA: V3(J.hdR), hipB: V3(J.hipL), kneeB: V3(J.kneeL), footB: V3(J.footL), shB: V3(J.shL), elB: V3(J.elL), hdB: V3(J.hdL), head: V3(J.head) };
+  // arms keep their real bone lengths: a pose table that reaches further than the arm can would stretch it, so the elbow and hand are pulled back along the same directions. The corrected joints go back into J for anything held in the hands.
+  { const LU = BJ.LeftArm.distanceTo(BJ.LeftForeArm) * 1.04, LF = BJ.LeftForeArm.distanceTo(BJ.LeftHand) * 1.04;
+    for (const [s, e, h, ke, kh] of [[P.shA, P.elA, P.hdA, 'elR', 'hdR'], [P.shB, P.elB, P.hdB, 'elL', 'hdL']]) { const f = h.clone().sub(e), u = e.clone().sub(s); let ch = false;
+      if (u.length() > LU) { e.copy(s).addScaledVector(u.normalize(), LU); ch = true; } if (f.length() > LF || ch) { h.copy(e).addScaledVector(f.clone().normalize(), Math.min(f.length(), LF)); ch = true; }
+      if (ch) { J[ke] = e.toArray(); J[kh] = h.toArray(); } } }
   const hip0 = BJ.Hips, sh0 = BJ.LeftArm.clone().add(BJ.RightArm).multiplyScalar(0.5), hip1 = P.hipA.clone().add(P.hipB).multiplyScalar(0.5), sh1 = P.shA.clone().add(P.shB).multiplyScalar(0.5);
   // torso: hips to shoulders, then turned about the spine so the shoulder line matches the pose
   const up1 = sh1.clone().sub(hip1).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(sh0.clone().sub(hip0).normalize(), up1), l0 = new THREE.Vector3(1, 0, 0).applyQuaternion(q0), l1 = P.shA.clone().sub(P.shB); l1.addScaledVector(up1, -l1.dot(up1)).normalize(); l0.addScaledVector(up1, -l0.dot(up1)).normalize();
@@ -141,8 +147,8 @@ function figure(m, J, suit = 0, w = 1.25) {
   const armUA = bone(BJ.LeftArm, BJ.LeftForeArm, P.shA, P.elA, 1.12), armLA = bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.1), armUB = bone(BJ.RightArm, BJ.RightForeArm, P.shB, P.elB, 1.12), armLB = bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.1);
   const T = [torso, torso, bone(BJ.Neck, BHEAD, neck1, P.head, 1.1), headT,
     armUA, armLA, bone(BJ.LeftForeArm, BJ.LeftHand, P.elA, P.hdA, 1.0), armUB, armLB, bone(BJ.RightForeArm, BJ.RightHand, P.elB, P.hdB, 1.0),
-    bone(BJ.LeftUpLeg, BJ.LeftLeg, P.hipA, P.kneeA, 1.04), bone(BJ.LeftLeg, BJ.LeftFoot, P.kneeA, P.footA, 1.1), footT(BJ.LeftFoot, P.footA),
-    bone(BJ.RightUpLeg, BJ.RightLeg, P.hipB, P.kneeB, 1.04), bone(BJ.RightLeg, BJ.RightFoot, P.kneeB, P.footB, 1.1), footT(BJ.RightFoot, P.footB)];
+    bone(BJ.LeftUpLeg, BJ.LeftLeg, P.hipA, P.kneeA, 1.1), bone(BJ.LeftLeg, BJ.LeftFoot, P.kneeA, P.footA, 1.3), footT(BJ.LeftFoot, P.footA),
+    bone(BJ.RightUpLeg, BJ.RightLeg, P.hipB, P.kneeB, 1.1), bone(BJ.RightLeg, BJ.RightFoot, P.kneeB, P.footB, 1.3), footT(BJ.RightFoot, P.footB)];
   const n = BODY.v.length / 3, pos = new Float32Array(n * 3), v = new THREE.Vector3(), o = new THREE.Vector3(), acc = new THREE.Vector3();
   for (let i = 0; i < n; i++) { v.set(BV[i * 3], BV[i * 3 + 1], BV[i * 3 + 2]).multiplyScalar(FH); acc.set(0, 0, 0); for (let c = 0; c < 3; c++) { const wt = BODY.w[i * 3 + c]; if (wt) acc.addScaledVector(T[BODY.g[i * 3 + c]](v, o), wt); } pos[i * 3] = acc.x; pos[i * 3 + 1] = acc.y; pos[i * 3 + 2] = acc.z; }
   // skin (head, hands) stays ink; everything else takes the coverall colour
@@ -235,7 +241,7 @@ function machine(m, M, p, ry, k, w = 1, e = 1.1, low = 0, lf = 1) {
   const key = M.q + ':' + low + ':' + M.v.length; if (!MGEO.has(key)) { const g = mgeo(M), P = g.attributes.position, lo = [], hi = []; for (let t = 0; t < M.i.length; t += 3) { const y = (P.getY(M.i[t]) + P.getY(M.i[t + 1]) + P.getY(M.i[t + 2])) / 3; (y < low ? lo : hi).push(M.i[t], M.i[t + 1], M.i[t + 2]); } MGEO.set(key, [lo, hi].map(ix => { const q = new THREE.BufferGeometry(); q.setAttribute('position', P); q.setIndex(ix); return q; })); }
   const [lo, hi] = MGEO.get(key); m.add(hi, { p, r: [0, ry, 0], s: k, w, e, ea: 32 }); return m.add(lo, { p, r: [0, ry, 0], s: k, w: w * lf, e: e * lf * 1.6, ea: 32 });
 }
-function hardhat(m, w = 3) { m.add(mgeo(HAT), { p: [0, -0.004, 0.05], w, e: w * 0.5, ea: 30 }); }
+function hardhat(m, w = 3) { m.add(mgeo(HAT), { p: [0, -0.022, 0.05], w, e: w * 0.5, ea: 30 }); }
 function hardhatOld(m, w = 3) {
   const c = [0, 0.03, 0.05], rx = 0.098, ry = 0.082, rz = 0.122;
   m.add(dome(1), { p: c, s: [rx, ry, rz], w });
@@ -563,8 +569,8 @@ function worker(m, base, ry, J) {
   const hat = J.hat || 'hard';
   if (hat === 'hard') { hardhat(m);
   } else if (hat === 'cap') { m.add(dome(1), { p: [0, 0.035, 0.05], s: [0.094, 0.062, 0.118], w: 3 }).add(new THREE.CircleGeometry(0.075, 16, 0, PI), { p: [0, 0.04, 0.155], r: [-PI / 2 + 0.12, 0, 0], w: 3.5 }); }
-  if (J.glasses !== false) m.add(box(0.135, 0.03, 0.012), { p: [0, -0.012, 0.128], e: 3, w: 3 });                 // safety glasses
-  if (J.muffs !== false) [-1, 1].forEach(sx => m.add(cyl(0.04, 0.035, 14), { p: [sx * 0.098, -0.03, 0.045], r: AX, w: 4 }));   // ear muffs
+  if (J.glasses !== false) m.add(box(0.135, 0.03, 0.012), { p: [0, -0.046, 0.128], e: 3, w: 3 });                 // safety glasses
+  if (J.muffs !== false) [-1, 1].forEach(sx => m.add(cyl(0.04, 0.035, 14), { p: [sx * 0.098, -0.05, 0.045], r: AX, w: 4 }));   // ear muffs
   m.pop();
   return m.pop();
 }
