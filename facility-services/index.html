@@ -395,7 +395,7 @@ const LAST = SC.length - 1;
 const ar = '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>', al = '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 SC.forEach((c, n) => {
   const d = document.createElement('div'); d.className = 'shot';
-  d.innerHTML = `<img src="img/${c.f}.jpg" alt="${c.alt}" style="object-position:${c.fp[0] * 100}% ${c.fp[1] * 100}%" decoding="async">`;
+  d.innerHTML = `<img src="img/${c.f}.jpg?v=2" alt="${c.alt}" style="object-position:${c.fp[0] * 100}% ${c.fp[1] * 100}%" decoding="async">`;
   shotsEl.appendChild(d); c.el = d; c.img = d.querySelector('img'); c.st = 'off';
   const ch = document.createElement('p'); ch.className = 'chip'; ch.innerHTML = `<span>${c.cap}</span><b>${c.j + 1} / 2</b>`; stick.appendChild(ch); c.chip = ch;
 });
@@ -487,7 +487,7 @@ const DELIVERY = [
   const track = $('.dl-track'), tl = $('.tl'), fill = $('.tl-fill'), count = $('.dl-count b'), prev = $('.dl-prev'), next = $('.dl-next');
   DELIVERY.forEach(([t, img, fx, ic], i) => {
     const c = document.createElement('article'); c.className = 'dl-card';
-    c.dataset.fx = fx; c.innerHTML = `<img src="img/${img}.jpg" alt="" loading="lazy" decoding="async"><div class="in"><svg viewBox="0 0 64 64">${ic}</svg><h3>${t}</h3><div class="bar"></div></div>`;
+    c.dataset.fx = fx; c.innerHTML = `<img src="img/${img}.jpg?v=2" alt="" loading="lazy" decoding="async"><div class="in"><svg viewBox="0 0 64 64">${ic}</svg><h3>${t}</h3><div class="bar"></div></div>`;
     track.appendChild(c);
     const li = document.createElement('li'), b = document.createElement('button'); b.innerHTML = `<i></i><span>${t}</span>`; b.setAttribute('aria-label', t.replace('&amp;', '&')); b.onclick = () => show(i); li.appendChild(b); tl.appendChild(li);
   });
