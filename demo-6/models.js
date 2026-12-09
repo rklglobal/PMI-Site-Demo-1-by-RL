@@ -537,7 +537,7 @@ const PX = lon => (lon + 92) * 0.19, PY = lat => (lat - 27.2) * 0.19 * 1.13;
 const JM = { lo: -89.3, la: 25.3, k: 2.3 }, LL = (lo, la) => (lo > -80 && la < 20) ? [PX(JM.lo + (lo + 77.3) * JM.k), PY(JM.la + (la - 18.1) * JM.k)] : [PX(lo), PY(la)];
 function gulfMap(N) {
   const pos = new Float32Array(N * 3), tint = new Float32Array(N); let i = 0;
-  const polys = GULF.filter(o => o.s !== 'FL').map(o => { const r = o.r.map(p => o.s === 'JM' ? LL(p[0], p[1]) : [PX(p[0]), PY(p[1])]); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, len = 0; r.forEach((p, k) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); if (k) len += Math.hypot(p[0] - r[k - 1][0], p[1] - r[k - 1][1]); }); return { r, x0, x1, y0, y1, len, area: (x1 - x0) * (y1 - y0), s: o.s }; });
+  const polys = GULF.filter(o => !(o.s === 'FL' && o.r.length < 20)).map(o => { const r = o.r.map(p => o.s === 'JM' ? LL(p[0], p[1]) : [PX(p[0]), PY(p[1])]); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, len = 0; r.forEach((p, k) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); if (k) len += Math.hypot(p[0] - r[k - 1][0], p[1] - r[k - 1][1]); }); return { r, x0, x1, y0, y1, len, area: (x1 - x0) * (y1 - y0), s: o.s }; });
   const inside = (r, x, y) => { let c = false; for (let a = 0, b = r.length - 1; a < r.length; b = a++) if ((r[a][1] > y) !== (r[b][1] > y) && x < (r[b][0] - r[a][0]) * (y - r[a][1]) / (r[b][1] - r[a][1]) + r[a][0]) c = !c; return c; };
   const put = (x, y, z, t) => { if (i >= N) return; pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; tint[i++] = t; };
   const nCity = Math.floor(N * 0.025), nEdge = Math.floor(N * 0.42), nFill = N - nCity - nEdge - Math.floor(N * 0.012);

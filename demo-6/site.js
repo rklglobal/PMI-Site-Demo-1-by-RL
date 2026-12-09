@@ -149,7 +149,7 @@ PMI.diagram = diagram;
 PMI.head = (eb, t) => `<p class="eb rv">${eb}</p><h3 class="rv" id="cdt" style="--i:1">${t}</h3>`;
 PMI.P = (t, i = 2) => `<p class="rv" style="--i:${i}">${t}</p>`;
 PMI.SH = (t, i) => `<h4 class="sh rv" style="--i:${i}">${t}</h4>`;
-const std = x => PMI.head(x.eb, x.h) + (x.p ? PMI.P(x.p) : '') + diagram(x.ic, x.l, 3) + (x.act || '');
+const std = x => (x.img ? `<div class="pimg rv" style="--i:0"><img src="${x.img}" alt=""></div>` : '') + PMI.head(x.eb, x.h) + (x.p ? PMI.P(x.p) : '') + diagram(x.ic, x.l, 3) + (x.act || '');
 PMI.sets = PMI.sets || {};
 const cd = $('#cd'), cdb = $('#cdb'); let cur = null, last = null;
 const fitDia = () => $$('.dia', cdb).forEach(sv => {

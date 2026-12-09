@@ -1,4 +1,4 @@
-import { createEngine, CITIES } from './engine.js?v=1';
+import { createEngine, CITIES } from './engine.js?v=2';
 
 /* Particle map of PMI's offices (Demo 2 / Demo 3 map). Tap a state to move in, tap a pin for its window.
    Office details come from the current site's Contact Us and Careers pages. */
@@ -16,7 +16,7 @@ const LOCINFO = {
 };
 const CITY_ST = ['TX', 'TX', 'TX', 'TX', 'TX', 'TX', 'LA', 'LA', 'AL', 'JM'];
 const PL = [[13, -6], [-13, -8, 1], [-14, -30, 1], [14, -19], [14, -40], [-14, -40, 1], [-14, -44], [-8, -58], [14, -26], [14, -22]];
-const HOME = [-0.5, 0.08];   // centre of Texas–Alabama plus the Jamaica inset, in map units
+const HOME = [-0.24, 0.1];   // centre of Texas–Alabama plus the Jamaica inset, in map units
 const FOCUS = { TX: 'Texas', LA: 'Louisiana', AL: 'Alabama', JM: 'Jamaica' };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const touch = matchMedia('(pointer:coarse)').matches;
@@ -24,7 +24,7 @@ const tel = t => t.split('·').map(x => `<a href="tel:+1${x.replace(/\D/g, '')}"
 
 export function initMap(loc) {
   let engine;
-  try { const cv = document.createElement('canvas'); cv.id = 'scene'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv); engine = createEngine(cv, { keys: ['map'] }); }
+  try { const cv = document.createElement('canvas'); cv.id = 'scene'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv); engine = createEngine(cv, { keys: ['map'], n: innerWidth < 760 ? 170000 : 320000 }); }
   catch (e) { loc.classList.add('nomap'); return; }
   const stage = $('.loc-stage', loc), pinsEl = $('.pins', loc), hit = $('.map-hit', loc), pop = $('.pop', loc), hint = $('.map-hint', loc);
   let pins = [], focus = null, popK = -1, active = false, built = false;
@@ -68,7 +68,7 @@ export function initMap(loc) {
   engine.setStage(null); Object.assign(engine.map, { x: HOME[0], tx: HOME[0], y: HOME[1], ty: HOME[1] });
   new IntersectionObserver(es => es.forEach(e => {
     active = e.isIntersecting;
-    if (active) { engine.setStage(stage, { flat: true, clip: stage, zoom: innerWidth < 700 ? 0.66 : 0.74 }); if (!built) { built = true; engine.assemble(2.6); showPins(); } }
+    if (active) { engine.setStage(stage, { flat: true, clip: stage, zoom: 0.6 }); if (!built) { built = true; engine.assemble(2.6); showPins(); } }
     else { engine.setStage(null); closePop(); }
   }), { threshold: 0.01 }).observe(loc);
   // gestures: tap a state, drag to pan once zoomed, pinch / ctrl+wheel to zoom, double tap to reset
