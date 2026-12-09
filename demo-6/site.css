@@ -80,6 +80,7 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 .nav>div.op .dd,.nav>div:focus-within .dd{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .4s var(--ease)}
 .dd a{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 22px;font:600 14px/1.3 Oswald,sans-serif;letter-spacing:1.4px;text-transform:uppercase;text-decoration:none;color:var(--ink);white-space:nowrap;transition:background .25s,color .25s,padding .3s var(--ease)}
 .dd a:hover{background:var(--gray);color:var(--red);padding-left:28px}
+.dd.loc{min-width:420px;display:grid;grid-template-columns:1fr 1fr;padding:10px 0}.dd.loc a.all{grid-column:1/-1;border-bottom:1px solid var(--line);margin-bottom:6px;color:var(--red)}.dd.loc a{padding:9px 22px;font-size:13.5px}
 .dd a small{font:600 10px Inter,sans-serif;letter-spacing:1px;color:var(--mut);border:1px solid var(--line);padding:2px 6px}
 /* services mega menu */
 .mega{left:50%;width:min(940px,calc(100vw - 60px));padding:0;display:grid;grid-template-columns:270px 1fr;transform:translate(-50%,10px)}
@@ -130,6 +131,7 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
   .mega .mf{display:none}.mega .mg{grid-template-columns:1fr;padding:0}
   .mega .mg a{padding:9px 0}.mega .mg a:hover{padding-left:6px;background:none}
   .mega .mg i{width:34px;height:34px}.mega .mg span{display:none}.mega .mg a{grid-template-columns:34px 1fr}.mega .mg i{grid-row:auto}
+  .dd.loc{min-width:0;display:none;grid-template-columns:1fr 1fr}.nav>div.op .dd.loc{display:grid}.dd.loc a.all{border:0}
   .dd a{padding:11px 0;white-space:normal}.dd a:hover{background:none;padding-left:6px}
   .mfoot{display:block;padding:24px 0 0;font-size:14px;color:var(--mut);opacity:0;transition:opacity .6s .3s}.hd.open .mfoot{opacity:1}
   .mfoot a{display:block;color:var(--ink);text-decoration:none;font:600 16px Oswald,sans-serif;letter-spacing:1px;margin-top:6px}
@@ -138,22 +140,21 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 }
 @keyframes ddin{from{opacity:0;transform:translateY(-6px)}}
 
-/* ============ SIDE RAIL (Demo 2 style section menu) ============ */
-.rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:2px;padding-right:14px;transition:opacity .4s,transform .5s var(--ease)}
-.rail::after{content:"";position:absolute;right:0;top:4px;bottom:4px;width:2px;background:var(--line)}
-.rail button{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:row-reverse;align-items:center;gap:12px;height:36px;color:var(--mut);opacity:.75;transition:color .25s,opacity .25s}
-.rail button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rail button span{font:600 11px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateX(6px);transition:.35s var(--ease);background:var(--glass);backdrop-filter:blur(6px);padding:3px 8px;color:var(--ink)}
-.rail:hover button span,.rail button.on span{opacity:1;transform:none}
-.rail button:hover{color:var(--red);opacity:1}
-.rail button.on{color:var(--ink);opacity:1}
-.rail button.on svg{color:var(--red);stroke:var(--red)}
-.rail button.on::after{content:"";position:absolute;right:-14px;top:7px;bottom:7px;width:2px;background:var(--red);z-index:1}
-.rail.dk button{color:rgba(255,255,255,.6)}.rail.dk button.on{color:#fff}.rail.dk button span{background:rgba(14,16,18,.72);color:#fff}.rail.dk::after{background:rgba(255,255,255,.25)}
+/* ============ SIDE RAIL (section menu): glass pill, labels slide out on hover ============ */
+.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:6px;border-radius:26px;background:var(--glass);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.35);transition:opacity .4s,transform .5s var(--ease)}
+.rail button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:row-reverse;align-items:center;gap:0;height:38px;min-width:38px;padding:0 10px;border-radius:19px;color:var(--ink);transition:background .3s,color .3s,gap .35s var(--ease)}
+.rail button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail button span{font:600 12px Oswald,sans-serif;letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap;max-width:0;overflow:hidden;opacity:0;transition:max-width .45s var(--ease),opacity .3s}
+.rail:hover button,.rail:focus-within button{gap:10px}
+.rail:hover button span,.rail:focus-within button span{max-width:180px;opacity:1}
+.rail button:hover{background:var(--gray)}
+.rail button.on{background:var(--red);color:#fff}
+.rail button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.rail.dk{background:rgba(14,16,18,.6);border-color:rgba(255,255,255,.14)}.rail.dk button{color:#fff}.rail.dk button:hover{background:rgba(255,255,255,.12)}.rail.dk button.on{background:var(--red)}
 .rail.gone{opacity:0;pointer-events:none;transform:translate(20px,-50%)}
-@media(max-width:1180px){.rail{right:8px;padding-right:10px}.rail button{height:30px}.rail button svg{width:16px;height:16px}.rail button.on::after{right:-10px}.rail:hover button span{opacity:0}.rail button.on span{opacity:1}
-  .rail.idle{opacity:0;pointer-events:none;transform:translate(16px,-50%)}}
-@media(max-width:700px){.rail{right:2px;padding-right:7px;gap:0}.rail button{height:26px}.rail button svg{width:14px;height:14px}.rail button span,.rail button.on span{display:none}.rail::after{right:0}.rail button.on::after{right:-7px}}
+@media(max-width:1180px){.rail{right:8px;padding:4px}.rail button{height:32px;min-width:32px;padding:0 7px}.rail button svg{width:16px;height:16px}
+  .rail:hover button span{max-width:0;opacity:0}.rail:hover button{gap:0}.rail.idle{opacity:0;pointer-events:none;transform:translate(16px,-50%)}}
+@media(max-width:700px){.rail{right:4px;gap:2px}.rail button{height:28px;min-width:28px;padding:0 6px}.rail button svg{width:14px;height:14px}}
 
 /* ============ HERO (Quality page size and placement) ============ */
 .hero{position:relative;color:#fff;background:#2c343b;overflow:hidden;min-height:460px;display:flex;align-items:center}
@@ -475,7 +476,7 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 .map-hit{position:absolute;inset:0;z-index:2;cursor:pointer;touch-action:pan-y}
 .mapsec.zoomed .map-hit{cursor:grab;touch-action:none}
 .mapsec.zoomed .map-hit:active{cursor:grabbing}
-.pins{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pins{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .mapwrap{position:relative;z-index:2}
 .pin{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .5s}
 .pin.show{opacity:1}

@@ -1,4 +1,4 @@
-import { createEngine, CITIES } from './engine.js?v=12';
+import { createEngine, CITIES } from './engine.js?v=13';
 
 /* Particle map of PMI's offices (Demo 2 / Demo 3 map). Tap a state to move in, tap a pin for its window.
    Office details come from the current site's Contact Us and Careers pages. */
@@ -58,7 +58,7 @@ export function initMap(loc) {
     pop.querySelector('.pop-x').onclick = closePop; pop.classList.add('open'); pop.setAttribute('aria-hidden', false); placePop();
   }
   function closePop() { if (popK < 0) return; popK = -1; pop.classList.remove('open'); pop.setAttribute('aria-hidden', true); pins.forEach(p => p.classList.remove('sel')); $$('.loc-list button', loc).forEach(b => b.classList.remove('sel')); }
-  function placePop() { if (popK < 0) return; const lr = loc.getBoundingClientRect(), p = pins[popK], x = p._x - lr.left, y = p._y - lr.top, W = pop.offsetWidth, H = pop.offsetHeight; let px = Math.min(lr.width - W - 10, Math.max(10, x - W / 2)), py = y - 48 - H; if (py < 10) py = Math.min(lr.height - H - 10, y + 14); pop.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`; }
+  function placePop() { if (popK < 0) return; const lr = loc.getBoundingClientRect(), p = pins[popK], x = p._x - lr.left, y = p._y - lr.top, W = pop.offsetWidth, H = pop.offsetHeight; let px = Math.min(lr.width - W - 10, Math.max(10, x - W / 2)), py = y - 48 - H; const sr = stage.getBoundingClientRect(); if (py < 10 || (lr.width < 700 && y - 48 - H < sr.top - lr.top)) py = Math.min(lr.height - H - 10, y + 14); pop.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`; }
   engine.U.uOrb.value.set(HOME[0], HOME[1] + 0.05, 0);
   let hqSet = false, live = 0;
   engine.onFrame(() => {
@@ -73,7 +73,7 @@ export function initMap(loc) {
   engine.setStage(null); Object.assign(engine.map, { x: HOME[0], tx: HOME[0], y: HOME[1], ty: HOME[1] });
   new IntersectionObserver(es => es.forEach(e => {
     active = e.isIntersecting;
-    if (active) { engine.setStage(stage, { flat: true, clip: stage, zoom: 0.6 }); if (!built) { built = true; engine.assemble(2.6); showPins(); } }
+    if (active) { engine.setStage(stage, { flat: true, clip: stage, zoom: 0.6 }); if (!built) { built = true; engine.assemble(2.6); showPins(); deep(2800); } }
     else { engine.setStage(null); closePop(); }
   }), { threshold: 0.01 }).observe(loc);
   // gestures: tap a state, drag to pan once zoomed, pinch / ctrl+wheel to zoom, double tap to reset
@@ -89,6 +89,9 @@ export function initMap(loc) {
   hit.addEventListener('touchend', e => { if (e.touches.length < 2 && g.pinch) { setTimeout(() => { g.pinch = null; }, 50); if (engine.map.tk <= 1.02) setFocus(null); } });
   hit.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const m = engine.map; m.tk = Math.max(1, Math.min(5, m.tk * Math.exp(-e.deltaY * 0.01))); if (m.tk <= 1.01) setFocus(null); else { focus = focus || 'free'; hintText(); } }, { passive: false });
   addEventListener('pointerdown', e => { if (popK >= 0 && !e.target.closest('.pop') && !e.target.closest('.pin') && !e.target.closest('.loc-list')) closePop(); });
+  function deep(wait) { const h = /^#loc-(\d+)$/.exec(location.hash); if (!h) return; const k = +h[1]; if (!CITIES[k]) return; setTimeout(() => { setFocus(CITY_ST[k]); setTimeout(() => { openPop(k); setTimeout(() => { const r = pop.getBoundingClientRect(); if (r.bottom > innerHeight - 16) scrollBy({ top: r.bottom - innerHeight + 24, behavior: 'smooth' }); }, 150); }, 700); }, wait); }
+  if (/^#loc-\d+$/.test(location.hash)) stage.scrollIntoView({ block: 'end' });
+  addEventListener('hashchange', () => { if (/^#loc-\d+$/.test(location.hash)) { stage.scrollIntoView({ behavior: 'smooth', block: 'end' }); deep(built ? 600 : 2800); } });
   window.__map = { engine, setFocus, openPop };
 }
 const el = document.querySelector('.mapsec'); if (el) initMap(el);
