@@ -70,7 +70,7 @@ export function createEngine(canvas, opts = {}) {
         float hd = length(aTo.xy - uHQ), ph = mod(uTime * 0.55, 4.2) * 1.5;
         vP = (1.0 - band) * uFlat * uLive * exp(-pow(hd - ph, 2.0) * 70.0) * (1.0 - smoothstep(2.5, 6.0, ph));
         p += 0.0025 * vec3(sin(uTime * 1.3 + aRnd.x * 40.0), cos(uTime * 1.1 + aRnd.y * 40.0), sin(uTime * 0.9 + aRnd.z * 40.0));
-        vTint = mix(aT0, aT1, e) * (1.0 - loose) * (1.0 - band) + band * step(0.985, aRnd.x);
+        vTint = mix(aT0, aT1, e) * (1.0 - loose) * (1.0 - band) * (1.0 - uFlat * uLive) + band * step(0.985, aRnd.x);   // the pins mark the cities on the map, so the red city dots step aside
         p += min(vTint, 1.0) * 0.008 * vec3(sin(uTime * 9.0 + aRnd.x * 50.0), cos(uTime * 8.0 + aRnd.y * 50.0), sin(uTime * 7.0 + aRnd.z * 50.0)) * (1.0 - uFlat);
         float spark = clamp(vTint - 2.0, 0.0, 1.0); vR = aRnd.y;
         p += spark * 0.012 * vec3(sin(uTime * 23.0 + aRnd.x * 90.0), cos(uTime * 19.0 + aRnd.y * 90.0), sin(uTime * 17.0 + aRnd.z * 90.0));

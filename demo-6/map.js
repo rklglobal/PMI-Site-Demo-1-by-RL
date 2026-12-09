@@ -1,4 +1,4 @@
-import { createEngine, CITIES } from './engine.js?v=5';
+import { createEngine, CITIES } from './engine.js?v=6';
 
 /* Particle map of PMI's offices (Demo 2 / Demo 3 map). Tap a state to move in, tap a pin for its window.
    Office details come from the current site's Contact Us and Careers pages. */
