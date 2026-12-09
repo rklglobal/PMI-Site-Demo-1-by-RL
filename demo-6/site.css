@@ -484,9 +484,6 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 .pin svg{width:26px;height:34px;fill:var(--red);stroke:#fff;stroke-width:1.6;transition:fill .25s,transform .3s var(--ease);transform-origin:50% 100%}
 .pin svg circle{fill:#fff}
 .pin.hq svg{width:30px;height:39px;margin:-5px 0 0 -2px}
-.pin.hq::before,.pin.hq::after{content:"";position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:2px solid var(--red);opacity:0;animation:hqring 4s cubic-bezier(.2,.6,.3,1) infinite;pointer-events:none}
-.pin.hq::after{animation-delay:.35s;border-width:1px}
-@keyframes hqring{0%{transform:scale(.1);opacity:.9}70%{opacity:.25}100%{transform:scale(2.4);opacity:0}}.pin.sel svg,.pin button:hover svg{fill:var(--ink)}html[data-pmi-mode=dark] .pin.sel svg,html[data-pmi-mode=dark] .pin button:hover svg{fill:#fff}html[data-pmi-mode=dark] .pin.sel svg circle{fill:var(--red)}
 .pin button:hover svg,.pin.sel svg{transform:scale(1.25)}
 .pin span{position:absolute;white-space:nowrap;font:600 12.5px Oswald,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.08);text-transform:uppercase;letter-spacing:.6px;background:var(--glass);padding:1px 6px;pointer-events:none;transform:translateY(-50%);color:var(--ink)}
 .mz{position:absolute;right:10px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:6px}
