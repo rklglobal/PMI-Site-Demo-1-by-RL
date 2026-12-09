@@ -30,12 +30,12 @@ export function createEngine(canvas, opts = {}) {
   geo.setAttribute('aT0', new THREE.BufferAttribute(new Float32Array(N), 1));
   geo.setAttribute('aT1', new THREE.BufferAttribute(SH[K0[0]].tint.slice(), 1));
   geo.setAttribute('aRnd', new THREE.BufferAttribute(rnd, 4));
-  const U = { uInk: { value: new THREE.Vector3(0.07, 0.075, 0.09) }, uT: { value: 0 }, uTime: { value: 0 }, uPix: { value: 1 }, uMouse: { value: new THREE.Vector2(9, 9) }, uAspect: { value: 1 }, uSize: { value: 0.0085 }, uScale: { value: 1 }, uMin: { value: DPR * 0.8 }, uIntro: { value: 0 }, uFlat: { value: 0 }, uFade: { value: 0 }, uC: { value: new THREE.Vector3(0, 0, 1) } };
+  const U = { uInk: { value: new THREE.Vector3(0.07, 0.075, 0.09) }, uT: { value: 0 }, uTime: { value: 0 }, uPix: { value: 1 }, uMouse: { value: new THREE.Vector2(9, 9) }, uAspect: { value: 1 }, uSize: { value: 0.0085 }, uScale: { value: 1 }, uMin: { value: DPR * 0.8 }, uIntro: { value: 0 }, uFlat: { value: 0 }, uFade: { value: 0 }, uC: { value: new THREE.Vector3(0, 0, 1) }, uLive: { value: 0 }, uOrb: { value: new THREE.Vector3(0, 0, 0) }, uHQ: { value: new THREE.Vector2(99, 99) } };
   const mat = new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
     vertexShader: `
       attribute vec3 aFrom, aTo; attribute vec4 aRnd; attribute float aT0, aT1;
-      uniform float uT, uTime, uPix, uAspect, uSize, uScale, uMin, uIntro, uFlat, uFade; uniform vec3 uC; uniform vec2 uMouse; varying float vA; varying float vTint; varying float vR;
+      uniform float uT, uTime, uPix, uAspect, uSize, uScale, uMin, uIntro, uFlat, uFade, uLive; uniform vec3 uC, uOrb; uniform vec2 uHQ; varying float vP; uniform vec2 uMouse; varying float vA; varying float vTint; varying float vR;
       void main(){
         vec2 rad = aFrom.xy - uC.xy; float dl = mix(aRnd.x, clamp(length(rad) / uC.z, 0.0, 1.0) * 0.9 + aRnd.x * 0.1, uIntro), dls = mix(0.8, 0.45, uIntro);
         float t = clamp(uT * (1.0 + dls) - dl * dls, 0.0, 1.0);
@@ -56,8 +56,21 @@ export function createEngine(canvas, opts = {}) {
         float oa = uTime * (0.08 + aRnd.x * 0.12) + aRnd.y * 6.283, orad = 2.1 + aRnd.z * 1.2;
         vec3 orb = vec3(cos(oa) * orad, sin(oa * 0.7 + aRnd.x * 6.0) * 0.5 + (aRnd.z - 0.5) * 1.4, sin(oa) * orad * 0.8);
         p = mix(p, orb, loose * (1.0 - burst * 0.5));
+        // Demo 6 map: the map is alive. ~7% of the particles leave the map and circle it in drifting elliptical bands,
+        // every map particle turns on its own small orbit, and a pulse rolls out from Port Lavaca (HQ) across the coast.
+        float fl = uFlat * uLive * smoothstep(0.6, 1.0, e);
+        float band = step(0.93, aRnd.w) * fl;
+        float bt = uTime * (0.06 + floor(aRnd.z * 3.0) * 0.025 + aRnd.x * 0.03) * (mod(floor(aRnd.z * 3.0), 2.0) > 0.5 ? -1.0 : 1.0) + aRnd.y * 6.2832;
+        float tier = floor(aRnd.z * 3.0); float br = 2.5 + tier * 0.32 + (fract(aRnd.z * 7.0) - 0.5) * (0.05 + tier * 0.03) + 0.04 * sin(uTime * 0.7 + aRnd.x * 30.0);
+        vec3 bp = vec3(uOrb.x + cos(bt) * br * 1.1, uOrb.y + sin(bt) * br * 0.6 + sin(bt * 3.0 + uTime * 0.4) * 0.07, (aRnd.x - 0.5) * 0.3);
+        p = mix(p, bp, band * smoothstep(0.0, 1.0, (e - 0.6) * 2.5));
+        float mo = (1.0 - band) * uFlat * (0.004 + aRnd.z * 0.009);
+        float ma = uTime * (0.5 + aRnd.y * 1.3) * (aRnd.x > 0.5 ? 1.0 : -1.0) + aRnd.x * 60.0;
+        p.xy += mo * vec2(cos(ma), sin(ma * 1.07));
+        float hd = length(aTo.xy - uHQ), ph = mod(uTime * 0.55, 4.2) * 1.5;
+        vP = (1.0 - band) * uFlat * uLive * exp(-pow(hd - ph, 2.0) * 70.0) * (1.0 - smoothstep(2.5, 6.0, ph));
         p += 0.0025 * vec3(sin(uTime * 1.3 + aRnd.x * 40.0), cos(uTime * 1.1 + aRnd.y * 40.0), sin(uTime * 0.9 + aRnd.z * 40.0));
-        vTint = mix(aT0, aT1, e) * (1.0 - loose);
+        vTint = mix(aT0, aT1, e) * (1.0 - loose) * (1.0 - band) + band * step(0.985, aRnd.x);
         p += min(vTint, 1.0) * 0.008 * vec3(sin(uTime * 9.0 + aRnd.x * 50.0), cos(uTime * 8.0 + aRnd.y * 50.0), sin(uTime * 7.0 + aRnd.z * 50.0)) * (1.0 - uFlat);
         float spark = clamp(vTint - 2.0, 0.0, 1.0); vR = aRnd.y;
         p += spark * 0.012 * vec3(sin(uTime * 23.0 + aRnd.x * 90.0), cos(uTime * 19.0 + aRnd.y * 90.0), sin(uTime * 17.0 + aRnd.z * 90.0));
@@ -66,13 +79,13 @@ export function createEngine(canvas, opts = {}) {
         gl_Position = projectionMatrix * mv;
         vec2 d = (gl_Position.xy / gl_Position.w - uMouse) * vec2(uAspect, 1.0);
         float f = smoothstep(0.11, 0.0, length(d));
-        gl_Position.xy += normalize(d + 1e-5) / vec2(uAspect, 1.0) * f * 0.045 * gl_Position.w * (1.0 - uFlat * 0.7);
-        float sz = uSize * uScale * (0.6 + aRnd.z * 0.9) * (1.0 + burst * 0.5 + min(vTint, 1.0) * 0.3 + clamp(vTint - 1.0, 0.0, 1.0) * (0.6 + 0.5 * sin(uTime * 30.0 + aRnd.x * 60.0)) + spark * (0.15 + 0.7 * step(0.0, sin(uTime * (14.0 + aRnd.z * 20.0) + aRnd.x * 60.0)))) * uPix / -mv.z;
+        gl_Position.xy += normalize(d + 1e-5) / vec2(uAspect, 1.0) * f * 0.045 * gl_Position.w * (1.0 - uFlat * 0.25);
+        float sz = uSize * uScale * (0.6 + aRnd.z * 0.9) * (1.0 - band * 0.25 + vP * 0.7 + burst * 0.5 + min(vTint, 1.0) * 0.3 + clamp(vTint - 1.0, 0.0, 1.0) * (0.6 + 0.5 * sin(uTime * 30.0 + aRnd.x * 60.0)) + spark * (0.15 + 0.7 * step(0.0, sin(uTime * (14.0 + aRnd.z * 20.0) + aRnd.x * 60.0)))) * uPix / -mv.z;
         gl_PointSize = min(max(sz, uMin), uMin * 9.0);
         float depth = clamp((-mv.z - 5.4) / 3.6, 0.0, 1.0);
-        vA = smoothstep(1.0, 3.8, -mv.z) * (0.75 + 0.25 * aRnd.x) * mix(1.0, 0.22, depth * depth) * (1.0 - loose * 0.4) * min(1.0, sz / uMin + 0.35) * mix(1.0, smoothstep(0.0, 0.05, t), uIntro) * edge;
+        vA = smoothstep(1.0, 3.8, -mv.z) * (0.75 + 0.25 * aRnd.x) * mix(1.0, 0.22, depth * depth) * (1.0 - loose * 0.4) * min(1.0, sz / uMin + 0.35) * mix(1.0, smoothstep(0.0, 0.05, t), uIntro) * edge * (1.0 - band * 0.35 * (0.5 + 0.5 * sin(uTime * 2.0 + aRnd.z * 30.0))) + vP * 0.5;
       }`,
-    fragmentShader: `varying float vA; varying float vTint; varying float vR; uniform vec3 uInk; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.38, d); vec3 col = mix(mix(uInk, vec3(0.89, 0.12, 0.14), clamp(vTint, 0.0, 1.0)), vec3(0.1, 0.45, 0.95), clamp(vTint - 1.0, 0.0, 1.0)); col = mix(col, mix(vec3(1.0, 0.36, 0.0), vec3(1.0, 0.74, 0.05), vR), clamp(vTint - 2.0, 0.0, 1.0)); gl_FragColor = vec4(col, a * min(1.0, vA * 0.92 + min(vTint, 1.0) * 0.4)); }`,
+    fragmentShader: `varying float vA; varying float vTint; varying float vR; varying float vP; uniform vec3 uInk; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.38, d); vec3 col = mix(mix(uInk, vec3(0.89, 0.12, 0.14), clamp(vTint, 0.0, 1.0)), vec3(0.1, 0.45, 0.95), clamp(vTint - 1.0, 0.0, 1.0)); col = mix(col, mix(vec3(1.0, 0.36, 0.0), vec3(1.0, 0.74, 0.05), vR), clamp(vTint - 2.0, 0.0, 1.0)); col = mix(col, vec3(0.88, 0.19, 0.12), clamp(vP, 0.0, 1.0) * 0.6); gl_FragColor = vec4(col, a * min(1.0, vA * 0.92 + min(vTint, 1.0) * 0.4)); }`,
   });
   const cloud = new THREE.Points(geo, mat); cloud.frustumCulled = false; spin.add(cloud);
 
@@ -151,6 +164,7 @@ export function createEngine(canvas, opts = {}) {
     setShape,
     assemble(dur = 2.4) { U.uIntro.value = 0; U.uT.value = 0; morph = { t0: performance.now(), dur: dur * 1000, on: true }; },
     setInk(r, g, b) { U.uInk.value.set(r, g, b); },
+    U,
     setStage(el, o = {}) { if (stage && stage.el === el) { Object.assign(stage, o); return; } stage = el ? { el, ...o } : null; },
     pause(p) { running = !p; },
     opening,

@@ -1,4 +1,4 @@
-import { createEngine, CITIES } from './engine.js?v=2';
+import { createEngine, CITIES } from './engine.js?v=5';
 
 /* Particle map of PMI's offices (Demo 2 / Demo 3 map). Tap a state to move in, tap a pin for its window.
    Office details come from the current site's Contact Us and Careers pages. */
@@ -59,9 +59,14 @@ export function initMap(loc) {
   }
   function closePop() { if (popK < 0) return; popK = -1; pop.classList.remove('open'); pop.setAttribute('aria-hidden', true); pins.forEach(p => p.classList.remove('sel')); $$('.loc-list button', loc).forEach(b => b.classList.remove('sel')); }
   function placePop() { if (popK < 0) return; const lr = loc.getBoundingClientRect(), p = pins[popK], x = p._x - lr.left, y = p._y - lr.top, W = pop.offsetWidth, H = pop.offsetHeight; let px = Math.min(lr.width - W - 10, Math.max(10, x - W / 2)), py = y - 48 - H; if (py < 10) py = Math.min(lr.height - H - 10, y + 14); pop.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`; }
+  engine.U.uOrb.value.set(HOME[0], HOME[1] + 0.05, 0);
+  let hqSet = false, live = 0;
   engine.onFrame(() => {
     if (!active || !engine.SH.map) return; const sr = stage.getBoundingClientRect();
-    pins.forEach((p, k) => { const [x, y] = engine.project(cityPt(k)); p._x = x; p._y = y; const out = x < sr.left - 20 || x > sr.right + 20 || y < sr.top - 20 || y > sr.bottom + 20; p.style.visibility = out ? 'hidden' : ''; p.style.transform = `translate(${(x - sr.left).toFixed(1)}px,${(y - sr.top).toFixed(1)}px)`; });
+    if (!hqSet) { const h = cityPt(0); engine.U.uHQ.value.set(h[0], h[1]); hqSet = true; }
+    // bands and pulse fade out as you zoom into a state, back in at full view
+    live += ((engine.map.k < 1.15 ? 1 : 0) - live) * 0.05; engine.U.uLive.value = live;
+    pins.forEach((p, k) => { const [x, y] = engine.project(cityPt(k)); p._x = x; p._y = y; const out = x < sr.left + 6 || x > sr.right - 6 || y < sr.top + 30 || y > sr.bottom - 2; p.style.visibility = out ? 'hidden' : ''; p.style.transform = `translate(${(x - sr.left).toFixed(1)}px,${(y - sr.top).toFixed(1)}px)`; });
     placePop();
   });
   // draw only while the map is on screen; the particles fly in the first time it shows
