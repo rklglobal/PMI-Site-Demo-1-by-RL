@@ -81,8 +81,12 @@ export function createEngine(canvas, opts = {}) {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         vec2 d = (gl_Position.xy / gl_Position.w - uMouse) * vec2(uAspect, 1.0);
-        float f = smoothstep(0.11, 0.0, length(d));
-        gl_Position.xy += normalize(d + 1e-5) / vec2(uAspect, 1.0) * f * 0.045 * gl_Position.w * (1.0 - uFlat * 0.25);
+        // mouse: a small red swirl - particles near the pointer light up red and spin around it, with only a slight push
+        float md = length(d), f = smoothstep(0.07, 0.0, md);
+        float sw = sin(uTime * 3.0 + aRnd.x * 6.2832) * 0.5 + 0.5, va = f * (1.4 + 0.6 * sw);      // twist the particles round the pointer like a small vortex: no empty hole
+        vec2 dr = mat2(cos(va), sin(va), -sin(va), cos(va)) * d;
+        gl_Position.xy += (dr - d) / vec2(uAspect, 1.0) * gl_Position.w;
+        vP = max(vP, f * f * (0.7 + 0.3 * sw) * step(0.35, aRnd.z));
         float sz = uSize * uScale * (0.6 + aRnd.z * 0.9) * (1.0 - band * 0.25 + vP * 0.7 + burst * 0.5 + min(vTint, 1.0) * 0.3 + clamp(vTint - 1.0, 0.0, 1.0) * (0.6 + 0.5 * sin(uTime * 30.0 + aRnd.x * 60.0)) + spark * (0.15 + 0.7 * step(0.0, sin(uTime * (14.0 + aRnd.z * 20.0) + aRnd.x * 60.0)))) * uPix / -mv.z;
         gl_PointSize = min(max(sz, uMin), uMin * 9.0);
         float depth = clamp((-mv.z - 5.4) / 3.6, 0.0, 1.0);
