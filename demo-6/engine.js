@@ -59,11 +59,12 @@ export function createEngine(canvas, opts = {}) {
         // Demo 6 map: the map is alive. ~7% of the particles leave the map and circle it in drifting elliptical bands,
         // every map particle turns on its own small orbit, and a pulse rolls out from Port Lavaca (HQ) across the coast.
         float fl = uFlat * uLive * smoothstep(0.6, 1.0, e);
-        float band = step(0.93, aRnd.w) * fl;
-        float bt = uTime * (0.06 + floor(aRnd.z * 3.0) * 0.025 + aRnd.x * 0.03) * (mod(floor(aRnd.z * 3.0), 2.0) > 0.5 ? -1.0 : 1.0) + aRnd.y * 6.2832;
-        float tier = floor(aRnd.z * 3.0); float br = 2.5 + tier * 0.32 + (fract(aRnd.z * 7.0) - 0.5) * (0.05 + tier * 0.03) + 0.04 * sin(uTime * 0.7 + aRnd.x * 30.0);
-        vec3 bp = vec3(uOrb.x + cos(bt) * br * 1.1, uOrb.y + sin(bt) * br * 0.6 + sin(bt * 3.0 + uTime * 0.4) * 0.07, (aRnd.x - 0.5) * 0.3);
+        float band = step(0.94, aRnd.w) * fl;
+        // Demo 2's dust belt, wrapped round the whole map: a thick, soft belt tilted toward the viewer, passing in front of the map below and behind it above
+        float bt = uTime * (0.07 + aRnd.x * 0.11) + aRnd.y * 6.2832, br = 2.75 + aRnd.z * 0.5 + 0.12 * sin(aRnd.x * 40.0);
+        vec3 bp = vec3(uOrb.x + cos(bt) * br * 1.0, uOrb.y - sin(bt) * br * 0.58 + sin(bt * 2.0 + aRnd.x * 6.0) * 0.08 + (aRnd.w - 0.97) * 4.0, sin(bt) * br * 0.32);
         p = mix(p, bp, band * smoothstep(0.0, 1.0, (e - 0.6) * 2.5));
+        float behind = band * smoothstep(0.1, -0.5, bp.z);
         float mo = (1.0 - band) * uFlat * (0.004 + aRnd.z * 0.009);
         float ma = uTime * (0.5 + aRnd.y * 1.3) * (aRnd.x > 0.5 ? 1.0 : -1.0) + aRnd.x * 60.0;
         p.xy += mo * vec2(cos(ma), sin(ma * 1.07));
@@ -83,7 +84,7 @@ export function createEngine(canvas, opts = {}) {
         float sz = uSize * uScale * (0.6 + aRnd.z * 0.9) * (1.0 - band * 0.25 + vP * 0.7 + burst * 0.5 + min(vTint, 1.0) * 0.3 + clamp(vTint - 1.0, 0.0, 1.0) * (0.6 + 0.5 * sin(uTime * 30.0 + aRnd.x * 60.0)) + spark * (0.15 + 0.7 * step(0.0, sin(uTime * (14.0 + aRnd.z * 20.0) + aRnd.x * 60.0)))) * uPix / -mv.z;
         gl_PointSize = min(max(sz, uMin), uMin * 9.0);
         float depth = clamp((-mv.z - 5.4) / 3.6, 0.0, 1.0);
-        vA = smoothstep(1.0, 3.8, -mv.z) * (0.75 + 0.25 * aRnd.x) * mix(1.0, 0.22, depth * depth) * (1.0 - loose * 0.4) * min(1.0, sz / uMin + 0.35) * mix(1.0, smoothstep(0.0, 0.05, t), uIntro) * edge * (1.0 - band * 0.35 * (0.5 + 0.5 * sin(uTime * 2.0 + aRnd.z * 30.0))) + vP * 0.5;
+        vA = smoothstep(1.0, 3.8, -mv.z) * (0.75 + 0.25 * aRnd.x) * mix(1.0, 0.22, depth * depth) * (1.0 - loose * 0.4) * min(1.0, sz / uMin + 0.35) * mix(1.0, smoothstep(0.0, 0.05, t), uIntro) * edge * (1.0 - behind * 0.45) * (1.0 - band * 0.25 * (0.5 + 0.5 * sin(uTime * 2.0 + aRnd.z * 30.0))) + vP * 0.5;
       }`,
     fragmentShader: `varying float vA; varying float vTint; varying float vR; varying float vP; uniform vec3 uInk; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.38, d); vec3 col = mix(mix(uInk, vec3(0.89, 0.12, 0.14), clamp(vTint, 0.0, 1.0)), vec3(0.1, 0.45, 0.95), clamp(vTint - 1.0, 0.0, 1.0)); col = mix(col, mix(vec3(1.0, 0.36, 0.0), vec3(1.0, 0.74, 0.05), vR), clamp(vTint - 2.0, 0.0, 1.0)); col = mix(col, vec3(0.88, 0.19, 0.12), clamp(vP, 0.0, 1.0) * 0.6); gl_FragColor = vec4(col, a * min(1.0, vA * 0.92 + min(vTint, 1.0) * 0.4)); }`,
   });
