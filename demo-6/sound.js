@@ -1,4 +1,4 @@
-/* PMI Demo 6 sound: original synthesized UI sounds only (no music).
+/* PMI Demo 6 sound: one short tap when something is clicked. Nothing on hover, scroll, open or close (Ross, Dec 2026).
    Modelled on the feel of the Heidelberg CCUS site: a tiny bright tick on hover, a crisp double tap on click,
    an airy swell when something opens, and a soft breath when the section changes.
    Browsers only allow sound after the visitor's first click or key press, so everything starts then.
@@ -37,11 +37,11 @@ function air(f0, f1, dur, g, q = 4, delay = 0, attack = 0.004) {
   e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(g, t + attack); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f).connect(e).connect(ui); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
 }
-S.hover = () => { if (!ok()) return; air(7200, 9000, 0.03, 0.05, 8); tone(2400, 2600, 0.03, 0.012); };
+S.hover = () => { return; if (!ok()) return; air(7200, 9000, 0.03, 0.05, 8); tone(2400, 2600, 0.03, 0.012); };
 S.click = () => { if (!ok()) return; air(9000, 11000, 0.025, 0.08, 6); air(8000, 10000, 0.03, 0.06, 6, 0.07); tone(880, 1320, 0.08, 0.03); };
-S.open = () => { if (!ok()) return; air(600, 4200, 0.32, 0.05, 1.6, 0, 0.12); tone(523, 784, 0.24, 0.022, 'sine', 0.02); tone(784, 1047, 0.3, 0.014, 'sine', 0.08); };
-S.close = () => { if (!ok()) return; air(3800, 600, 0.26, 0.045, 1.6, 0, 0.03); tone(784, 523, 0.18, 0.018); };
-S.whoosh = () => { if (!ok()) return; air(400, 2400, 0.55, 0.04, 0.8, 0, 0.25); };
+S.open = () => { return; if (!ok()) return; air(600, 4200, 0.32, 0.05, 1.6, 0, 0.12); tone(523, 784, 0.24, 0.022, 'sine', 0.02); tone(784, 1047, 0.3, 0.014, 'sine', 0.08); };
+S.close = () => { return; if (!ok()) return; air(3800, 600, 0.26, 0.045, 1.6, 0, 0.03); tone(784, 523, 0.18, 0.018); };
+S.whoosh = () => { return; if (!ok()) return; air(400, 2400, 0.55, 0.04, 0.8, 0, 0.25); };
 S.toggle = () => {
   S.on = !S.on; try { sessionStorage.setItem(KEY, S.on ? 'on' : 'off'); } catch (e) {}
   if (!S.ctx) boot(); const c = S.ctx; if (!c) return sync();
@@ -58,10 +58,5 @@ addEventListener('pointerdown', first, true); addEventListener('keydown', first,
 
 // wire the page: hover ticks on anything clickable, taps on click
 const HOV = 'a, button, .mc, .ind a, .chips2 button, .loc-list button, .pin button';
-document.addEventListener('pointerover', e => {
-  if (e.pointerType !== 'mouse') return; const el = e.target.closest(HOV); if (!el || el === lastEl) return;
-  lastEl = el; const now = performance.now(); if (now - lastHover < 45) return; lastHover = now; S.hover();
-});
-document.addEventListener('pointerout', e => { const el = e.target.closest(HOV); if (el && !el.contains(e.relatedTarget)) lastEl = null; });
 document.addEventListener('click', e => { if (e.target.closest('.sb')) return; if (e.target.closest(HOV)) S.click(); }, true);
 })();
