@@ -222,7 +222,7 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 
 /* ============ SPLIT INTRO ============ */
 .split{display:grid;grid-template-columns:1.05fr 1fr;gap:64px;align-items:center}
-.split .pic{position:relative;aspect-ratio:4/3.2;overflow:hidden}
+.split .pic{position:relative;aspect-ratio:16/10;overflow:hidden}
 .split .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;transform:scale(1.12);transition:transform 1.8s var(--ease)}
 .split .pic.in img{transform:scale(1)}
 .split .pic::after{content:"";position:absolute;left:0;bottom:0;width:120px;height:6px;background:var(--red)}
@@ -558,3 +558,10 @@ html.pt-out #pt{animation:ptLineIn .32s cubic-bezier(.65,0,.35,1) forwards}
 /* tighter vertical rhythm on phones */
 @media(max-width:700px){.head{margin-bottom:28px}.rule{margin:14px 0 18px}.val{padding:44px 0}.mapsec{padding-top:48px;padding-bottom:32px}.mis,.prc,.crt{padding-top:56px!important;padding-bottom:56px!important}.fnd{padding-bottom:56px!important}
   .hero::before{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.62) 60%,rgba(0,0,0,.5) 100%)}}
+/* phones: page banners show the whole photo as a 16:9 band with the title below it, so nobody in the photo is cut off */
+@media(max-width:700px){
+  .hero:not(.big){display:block;padding-top:56.25vw;background:#15191d}
+  .hero:not(.big) .ph{inset:0 0 auto 0;height:56.25vw;animation:none;transform:none;background-position:50% 50%!important}
+  .hero:not(.big)::before{background:linear-gradient(180deg,rgba(21,25,29,0) 0,rgba(21,25,29,0) calc(56.25vw - 48px),#15191d 56.25vw)}
+  .hero:not(.big) .hc{padding:20px 22px 36px}
+}
