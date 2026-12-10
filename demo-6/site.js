@@ -185,3 +185,21 @@ if (cd) {
   addEventListener('keydown', e => { if (!cd.classList.contains('open')) return; if (e.key === 'Escape') closeP(); if (e.key === 'ArrowRight') show(cur.g, cur.i + 1); if (e.key === 'ArrowLeft') show(cur.g, cur.i - 1); });
 }
 })();
+
+// page transitions: release the hero once the intro/wipe clears; cover the page before leaving for another page
+(() => {
+  const d = document.documentElement;
+  if (d.classList.contains('pt-hold')) setTimeout(() => d.classList.remove('pt-hold'), d.classList.contains('pt-full') ? 1500 : 260);
+  setTimeout(() => d.classList.remove('pt-full', 'pt-in'), 2400);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || !/\.html$|\/$/.test(u.pathname) || (u.pathname === location.pathname && u.search === location.search)) return;
+    e.preventDefault(); d.classList.remove('pt-full', 'pt-in'); d.classList.add('pt-out');
+    setTimeout(() => { location.href = a.href; }, 400);
+  });
+  addEventListener('pageshow', e => { if (e.persisted) d.classList.remove('pt-out', 'pt-hold'); });
+})();
+
