@@ -37,7 +37,7 @@ function air(f0, f1, dur, g, q = 4, delay = 0, attack = 0.004) {
   s.connect(f).connect(e).connect(ui); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
 }
 S.hover = () => { return; if (!ok()) return; air(7200, 9000, 0.03, 0.05, 8); tone(2400, 2600, 0.03, 0.012); };
-S.click = () => { if (!ok()) return; air(6000, 6500, 0.012, 0.045, 3); tone(1500, 1150, 0.035, 0.0225); };
+S.click = () => { if (!ok()) return; air(9500, 11500, 0.008, 0.045, 4); tone(3400, 3000, 0.018, 0.016); };   // bright, very short tick
 S.open = () => { return; if (!ok()) return; air(600, 4200, 0.32, 0.05, 1.6, 0, 0.12); tone(523, 784, 0.24, 0.022, 'sine', 0.02); tone(784, 1047, 0.3, 0.014, 'sine', 0.08); };
 S.close = () => { return; if (!ok()) return; air(3800, 600, 0.26, 0.045, 1.6, 0, 0.03); tone(784, 523, 0.18, 0.018); };
 S.whoosh = () => { return; if (!ok()) return; air(400, 2400, 0.55, 0.04, 0.8, 0, 0.25); };
