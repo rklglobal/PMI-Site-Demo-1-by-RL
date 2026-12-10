@@ -140,34 +140,33 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 }
 @keyframes ddin{from{opacity:0;transform:translateY(-6px)}}
 
-/* ============ SIDE RAIL (section menu): glass pill, labels slide out on hover ============ */
-.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:6px;border-radius:26px;background:var(--glass);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.35);transition:opacity .4s,transform .5s var(--ease)}
-.rail button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;isolation:isolate;display:flex;flex-direction:row-reverse;align-items:center;gap:0;height:38px;min-width:38px;padding:0 10px;border-radius:19px;color:var(--ink);overflow:hidden;transition:color .35s,gap .45s var(--ease),transform .45s var(--ease)}
-.rail button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--red);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
-.rail button::after{content:"";position:absolute;left:10px;right:38px;bottom:8px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease) .05s;opacity:.85}
-.rail button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+/* ============ SIDE RAIL (section menu) ============
+   The pill never changes size: labels are separate tags that slide out to the left of it,
+   so nothing under the pointer moves while you hover (no flicker). */
+.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:26px;background:var(--glass);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.35);transition:opacity .4s,transform .5s var(--ease)}
+.rail::before{content:"";position:absolute;right:100%;top:-10px;bottom:-10px;width:230px}   /* hover bridge so the labels stay open */
+.rail button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--ink);isolation:isolate}
+.rail button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:var(--red);transform:scale(0);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.rail button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.3,1.6,.5,1),color .3s}
 .rail button svg path,.rail button svg circle,.rail button svg rect{stroke-dasharray:1;stroke-dashoffset:0}
-.rail button span{font:600 12px Oswald,sans-serif;letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap;max-width:0;overflow:hidden;opacity:0;transform:translateX(12px);transition:max-width .5s var(--ease),opacity .35s,transform .5s var(--ease),letter-spacing .4s}
-.rail:hover button,.rail:focus-within button{gap:10px}
-.rail:hover button span,.rail:focus-within button span{max-width:180px;opacity:1;transform:none}
+.rail button span{position:absolute;right:calc(100% + 14px);top:50%;pointer-events:none;font:600 12px Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;white-space:nowrap;color:var(--ink);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);padding:5px 11px;border-radius:14px;box-shadow:0 10px 24px -16px rgba(0,0,0,.4);opacity:0;transform:translate(14px,-50%);transition:opacity .3s,transform .45s var(--ease),color .3s,background .3s,border-color .3s}
+.rail:hover button span{opacity:1;transform:translate(0,-50%);pointer-events:auto}
 .rail:hover button:nth-child(2) span{transition-delay:.03s}.rail:hover button:nth-child(3) span{transition-delay:.06s}.rail:hover button:nth-child(4) span{transition-delay:.09s}.rail:hover button:nth-child(5) span{transition-delay:.12s}.rail:hover button:nth-child(6) span{transition-delay:.15s}.rail:hover button:nth-child(7) span{transition-delay:.18s}.rail:hover button:nth-child(8) span{transition-delay:.21s}
-.rail button:hover{color:#fff;transform:translateX(-6px)}
-.rail button:hover::before{transform:scaleX(1);transform-origin:right}
-.rail button:hover svg{transform:scale(1.18) rotate(-8deg)}
+.rail button:hover{color:#fff}
+.rail button:hover::before{transform:scale(1)}
+.rail button:hover svg{transform:scale(1.12) rotate(-8deg)}
 .rail button:hover svg path,.rail button:hover svg circle,.rail button:hover svg rect{animation:redraw .8s var(--ease)}
-.rail button:hover span{letter-spacing:2px}
+.rail button:hover span{background:var(--red);border-color:var(--red);color:#fff;transition-delay:0s}
 .rail button.on{color:#fff;box-shadow:0 8px 18px -8px rgba(224,48,30,.7)}
-.rail button.on::before{transform:scaleX(1)}
-.rail button.on::after{transform:scaleX(1);transform-origin:left;opacity:.5}
-.rail:not(:hover) button.on::after{transform:scaleX(0)}
-.rail button.on svg{animation:railpulse 2.4s ease-in-out infinite}
-@keyframes railpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.rail button.on::before{transform:scale(1)}
+.rail button.on span{color:var(--red)}
+.rail button.on:hover span{color:#fff}
 .rail button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .rail.dk{background:rgba(14,16,18,.6);border-color:rgba(255,255,255,.14)}.rail.dk button{color:#fff}
 .rail.gone{opacity:0;pointer-events:none;transform:translate(20px,-50%)}
-@media(max-width:1180px){.rail{right:8px;padding:4px}.rail button{height:32px;min-width:32px;padding:0 7px}.rail button svg{width:16px;height:16px}
-  .rail:hover button span{max-width:0;opacity:0}.rail:hover button{gap:0}.rail.idle{opacity:0;pointer-events:none;transform:translate(16px,-50%)}}
-@media(max-width:700px){.rail{right:4px;gap:2px}.rail button{height:28px;min-width:28px;padding:0 6px}.rail button svg{width:14px;height:14px}}
+@media(max-width:1180px){.rail{right:8px;padding:4px}.rail button{width:32px;height:32px}.rail button svg{width:16px;height:16px}.rail::before{display:none}
+  .rail:hover button span{opacity:0}.rail.idle{opacity:0;pointer-events:none;transform:translate(16px,-50%)}}
+@media(max-width:700px){.rail{right:4px;gap:2px}.rail button{width:28px;height:28px}.rail button svg{width:14px;height:14px}}
 
 /* ============ HERO (Quality page size and placement) ============ */
 .hero{position:relative;color:#fff;background:#2c343b;overflow:hidden;min-height:460px;display:flex;align-items:center}
