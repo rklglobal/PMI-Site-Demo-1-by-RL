@@ -1,4 +1,4 @@
-/* PMI Demo 6 sound: original synthesized UI sounds plus Ross's music track ("PMI - Demo 1", same as Demo 2).
+/* PMI Demo 6 sound: original synthesized UI sounds plus an original calm piano piece (pmi-piano.mp3, made for this site from piano.py).
    Modelled on the feel of the Heidelberg CCUS site: a tiny bright tick on hover, a crisp double tap on click,
    an airy swell when something opens, a soft breath when the section changes, and a low music bed.
    Browsers only allow sound after the visitor's first click or key press, so everything starts then.
@@ -23,7 +23,7 @@ function boot() {
   ui = ctx.createGain(); ui.gain.value = 0.9; ui.connect(master); const us = ctx.createGain(); us.gain.value = 0.25; ui.connect(us).connect(rev);
   const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; noise = nb;
   // music bed
-  const a = S.track = new Audio('../demo-2/pmi-demo-1.mp3'); a.loop = true; a.preload = 'auto';
+  const a = S.track = new Audio('pmi-piano.mp3'); a.loop = true; a.preload = 'auto';
   try { const t = +sessionStorage.getItem(POS); if (t) a.currentTime = t; } catch (e) {}
   const mg = S.mg = ctx.createGain(); mg.gain.value = 0; ctx.createMediaElementSource(a).connect(mg).connect(ctx.destination);
   if (S.on) { a.play().catch(() => {}); mg.gain.setTargetAtTime(0.55, ctx.currentTime, 1.6); }
