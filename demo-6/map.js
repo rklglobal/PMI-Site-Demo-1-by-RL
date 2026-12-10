@@ -3,16 +3,16 @@ import { createEngine, CITIES } from './engine.js?v=13';
 /* Particle map of PMI's offices (Demo 2 / Demo 3 map). Tap a state to move in, tap a pin for its window.
    Office details come from the current site's Contact Us and Careers pages. */
 const LOCINFO = {
-  'Port Lavaca': { st: 'Texas', hq: true, rows: [['Address', '2392 State Hwy 35 N, Port Lavaca, TX 77979'], ['Phone', '361.893.5390'], ['Fabrication shop', '11,200 SF'], ['Coatings facility', '16,000 SF covered · 200-acre site']], q: '2392 State Hwy 35 N, Port Lavaca, TX 77979' },
-  'Corpus Christi': { st: 'Texas', rows: [['Address', '5825 Hopkins Rd, Corpus Christi, TX 78469'], ['Phone', '361.289.1851'], ['Fabrication shop', '15,000 SF']], q: '5825 Hopkins Rd, Corpus Christi, TX 78469' },
-  'Victoria': { st: 'Texas', rows: [] },
-  'Freeport': { st: 'Texas', rows: [['Address', '1949 Victoria St, Freeport, TX 77541'], ['Phone', '979.480.2977'], ['Fabrication shop', '5,800 SF']], q: '1949 Victoria St, Freeport, TX 77541' },
-  'Deer Park': { st: 'Texas', rows: [['Hiring center', '1803 Center St. Suite C, Deer Park, TX 77536'], ['Phone', '281.842.8900']], q: '1803 Center St Suite C, Deer Park, TX 77536' },
-  'Houston': { st: 'Texas', rows: [['Address', '3710 Pasadena Blvd, Pasadena, TX 77503'], ['Phone', '281.842.8900'], ['Fabrication shop', '8,500 SF']], q: '3710 Pasadena Blvd, Pasadena, TX 77503' },
-  'Lake Charles': { st: 'Louisiana', rows: [['Address', '3188 Carbide Dr, Sulphur, LA 70665'], ['Phone', '225.399.2223']], q: '3188 Carbide Dr, Sulphur, LA 70665' },
-  'Baton Rouge': { st: 'Louisiana', rows: [['Address', '7300 LA-3214, Convent, LA 70723'], ['Phone', '225.399.2223'], ['Fabrication shop', '6,500 SF'], ['Coatings facility', '26,000 SF under roof'], ['Accreditation', 'AMPP QP3 enclosed shop']], q: '7300 LA-3214, Convent, LA 70723' },
-  'Mobile': { st: 'Alabama', rows: [['Address', '6590 Half Mile Road, Irvington, AL 36544'], ['Phone', '251.620.6683']], q: '6590 Half Mile Road, Irvington, AL 36544' },
-  'Clarendon, Jamaica': { st: 'International', rows: [['Address', '1289 Mineral Heights, May Pen, Clarendon'], ['Phone', '876.902.4184 · 876.986.7711']] },
+  'Port Lavaca': { st: 'Texas', hq: true, img: 'office-port-lavaca.jpg', rows: [['Address', '2392 State Hwy 35 N, Port Lavaca, TX 77979'], ['Phone', '361.893.5390'], ['Fabrication shop', '11,200 SF'], ['Coatings facility', '16,000 SF covered · 200-acre site']], q: '2392 State Hwy 35 N, Port Lavaca, TX 77979' },
+  'Corpus Christi': { img: 'office-a.jpg', st: 'Texas', rows: [['Address', '5825 Hopkins Rd, Corpus Christi, TX 78469'], ['Phone', '361.289.1851'], ['Fabrication shop', '15,000 SF']], q: '5825 Hopkins Rd, Corpus Christi, TX 78469' },
+  'Victoria': { img: 'office-b.jpg', st: 'Texas', rows: [] },
+  'Freeport': { img: 'office-a.jpg', st: 'Texas', rows: [['Address', '1949 Victoria St, Freeport, TX 77541'], ['Phone', '979.480.2977'], ['Fabrication shop', '5,800 SF']], q: '1949 Victoria St, Freeport, TX 77541' },
+  'Deer Park': { img: 'office-b.jpg', st: 'Texas', rows: [['Hiring center', '1803 Center St. Suite C, Deer Park, TX 77536'], ['Phone', '281.842.8900']], q: '1803 Center St Suite C, Deer Park, TX 77536' },
+  'Houston': { img: 'office-a.jpg', st: 'Texas', rows: [['Address', '3710 Pasadena Blvd, Pasadena, TX 77503'], ['Phone', '281.842.8900'], ['Fabrication shop', '8,500 SF']], q: '3710 Pasadena Blvd, Pasadena, TX 77503' },
+  'Lake Charles': { img: 'office-b.jpg', st: 'Louisiana', rows: [['Address', '3188 Carbide Dr, Sulphur, LA 70665'], ['Phone', '225.399.2223']], q: '3188 Carbide Dr, Sulphur, LA 70665' },
+  'Baton Rouge': { img: 'office-b.jpg', st: 'Louisiana', rows: [['Address', '7300 LA-3214, Convent, LA 70723'], ['Phone', '225.399.2223'], ['Fabrication shop', '6,500 SF'], ['Coatings facility', '26,000 SF under roof'], ['Accreditation', 'AMPP QP3 enclosed shop']], q: '7300 LA-3214, Convent, LA 70723' },
+  'Mobile': { img: 'office-c.jpg', st: 'Alabama', rows: [['Address', '6590 Half Mile Road, Irvington, AL 36544'], ['Phone', '251.620.6683']], q: '6590 Half Mile Road, Irvington, AL 36544' },
+  'Clarendon, Jamaica': { img: 'office-c.jpg', st: 'International', rows: [['Address', '1289 Mineral Heights, May Pen, Clarendon'], ['Phone', '876.902.4184 · 876.986.7711']] },
 };
 const CITY_ST = ['TX', 'TX', 'TX', 'TX', 'TX', 'TX', 'LA', 'LA', 'AL', 'JM'];
 const PL = [[13, -6], [-13, -8, 1], [-14, -30, 1], [14, -19], [14, -40], [-14, -40, 1], [-14, -44], [-8, -58], [14, -26], [14, -22]];
@@ -54,11 +54,11 @@ export function initMap(loc) {
   function openPop(k) {
     const [n] = CITIES[k], info = LOCINFO[n]; popK = k; pins.forEach((p, j) => p.classList.toggle('sel', j === k)); $$('.loc-list button', loc).forEach(b => b.classList.toggle('sel', +b.dataset.k === k));
     const rows = info.rows.map(([a, b]) => `<li><span>${a}</span><b>${a === 'Phone' ? tel(b) : b}</b></li>`).join('');
-    pop.innerHTML = `<button class="pop-x" aria-label="Close">×</button><div class="pop-h"><p>${info.hq ? 'Corporate office · ' : ''}${info.st}</p><h4>${n.replace(', Jamaica', '')}</h4></div><div class="pop-b">${rows ? `<ul>${rows}</ul>` : `<p style="margin:0 0 14px">PMI location serving the region.</p>`}<div style="display:flex;gap:8px;flex-wrap:wrap">${info.q ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.q)}">Directions</a>` : ''}<a class="btn ln" href="mailto:bids@palaciosmarineindustrial.com?subject=${encodeURIComponent('Quote request – ' + n)}">Request a Quote</a></div></div>`;
+    pop.innerHTML = `<button class="pop-x" aria-label="Close">×</button><div class="pop-ph"><img src="${info.img}" alt="">${info.hq ? '' : '<span class="pop-tag">Placeholder photo</span>'}<div class="pop-t"><p>${info.hq ? '<i>HQ</i>' : ''}${info.st}</p><h4>${n.replace(', Jamaica', '')}</h4></div></div><div class="pop-b">${rows ? `<ul>${rows}</ul>` : `<p style="margin:0 0 14px">PMI location serving the region.</p>`}<div style="display:flex;gap:8px;flex-wrap:wrap">${info.q ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.q)}">Directions</a>` : ''}<a class="btn ln" href="mailto:bids@palaciosmarineindustrial.com?subject=${encodeURIComponent('Quote request – ' + n)}">Request a Quote</a></div></div>`;
     pop.querySelector('.pop-x').onclick = closePop; pop.classList.add('open'); pop.setAttribute('aria-hidden', false); placePop();
   }
   function closePop() { if (popK < 0) return; popK = -1; pop.classList.remove('open'); pop.setAttribute('aria-hidden', true); pins.forEach(p => p.classList.remove('sel')); $$('.loc-list button', loc).forEach(b => b.classList.remove('sel')); }
-  function placePop() { if (popK < 0) return; const lr = loc.getBoundingClientRect(), p = pins[popK], x = p._x - lr.left, y = p._y - lr.top, W = pop.offsetWidth, H = pop.offsetHeight; let px = Math.min(lr.width - W - 10, Math.max(10, x - W / 2)), py = y - 48 - H; const sr = stage.getBoundingClientRect(); if (py < 10 || (lr.width < 700 && y - 48 - H < sr.top - lr.top)) py = Math.min(lr.height - H - 10, y + 14); pop.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`; }
+  function placePop() { if (popK < 0) return; const lr = loc.getBoundingClientRect(), p = pins[popK], x = p._x - lr.left, y = p._y - lr.top, W = pop.offsetWidth, H = pop.offsetHeight; let px = Math.min(lr.width - W - 10, Math.max(10, x - W / 2)), py = y - 48 - H; const sr = stage.getBoundingClientRect(); if (py < 10 || (lr.width < 700 && y - 48 - H < sr.top - lr.top)) py = Math.min(lr.height - H - 10, y + 14); pop.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`; pop.style.setProperty('--pt', pop.style.transform); }
   engine.U.uOrb.value.set(HOME[0], HOME[1] + 0.05, 0);
   let hqSet = false, live = 0;
   engine.onFrame(() => {
@@ -92,6 +92,7 @@ export function initMap(loc) {
   function deep(wait) { const h = /^#loc-(\d+)$/.exec(location.hash); if (!h) return; const k = +h[1]; if (!CITIES[k]) return; setTimeout(() => { setFocus(CITY_ST[k]); setTimeout(() => { openPop(k); setTimeout(() => { const r = pop.getBoundingClientRect(); if (r.bottom > innerHeight - 16) scrollBy({ top: r.bottom - innerHeight + 24, behavior: 'smooth' }); }, 150); }, 700); }, wait); }
   if (/^#loc-\d+$/.test(location.hash)) stage.scrollIntoView({ block: 'end' });
   addEventListener('hashchange', () => { if (/^#loc-\d+$/.test(location.hash)) { stage.scrollIntoView({ behavior: 'smooth', block: 'end' }); deep(built ? 600 : 2800); } });
+  ['office-port-lavaca.jpg','office-a.jpg','office-b.jpg','office-c.jpg'].forEach(s => { const im = new Image(); im.src = s; });
   window.__map = { engine, setFocus, openPop };
 }
 const el = document.querySelector('.mapsec'); if (el) initMap(el);
