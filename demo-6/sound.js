@@ -1,8 +1,8 @@
-/* PMI Demo 6 sound: original synthesized UI sounds plus an original calm piano piece (pmi-piano.mp3, made for this site from piano.py).
+/* PMI Demo 6 sound: original synthesized UI sounds only (no music).
    Modelled on the feel of the Heidelberg CCUS site: a tiny bright tick on hover, a crisp double tap on click,
-   an airy swell when something opens, a soft breath when the section changes, and a low music bed.
+   an airy swell when something opens, and a soft breath when the section changes.
    Browsers only allow sound after the visitor's first click or key press, so everything starts then.
-   The speaker button in the header turns all of it on or off; the choice and the music position carry between pages. */
+   The speaker button in the header turns the sounds on or off; the choice carries between pages. */
 (() => {
 const KEY = 'pmi6-snd', POS = 'pmi6-snd-t';
 const S = window.PMI_SND = { ctx: null, on: true, track: null };
@@ -22,11 +22,6 @@ function boot() {
   rev = ctx.createConvolver(); rev.buffer = ir; const rg = ctx.createGain(); rg.gain.value = 0.35; rev.connect(rg).connect(master);
   ui = ctx.createGain(); ui.gain.value = 0.9; ui.connect(master); const us = ctx.createGain(); us.gain.value = 0.25; ui.connect(us).connect(rev);
   const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; noise = nb;
-  // music bed
-  const a = S.track = new Audio('pmi-piano.mp3'); a.loop = true; a.preload = 'auto';
-  try { const t = +sessionStorage.getItem(POS); if (t) a.currentTime = t; } catch (e) {}
-  const mg = S.mg = ctx.createGain(); mg.gain.value = 0; ctx.createMediaElementSource(a).connect(mg).connect(ctx.destination);
-  if (S.on) { a.play().catch(() => {}); mg.gain.setTargetAtTime(0.55, ctx.currentTime, 1.6); }
   sync();
 }
 const ok = () => S.ctx && S.on && S.ctx.state === 'running';
@@ -51,8 +46,7 @@ S.toggle = () => {
   S.on = !S.on; try { sessionStorage.setItem(KEY, S.on ? 'on' : 'off'); } catch (e) {}
   if (!S.ctx) boot(); const c = S.ctx; if (!c) return sync();
   c.resume(); master.gain.setTargetAtTime(S.on ? 1 : 0, c.currentTime, 0.15);
-  if (S.on) { S.track.play().catch(() => {}); S.mg.gain.setTargetAtTime(0.55, c.currentTime, 0.8); setTimeout(S.click, 60); }
-  else S.mg.gain.setTargetAtTime(0, c.currentTime, 0.15), setTimeout(() => !S.on && S.track.pause(), 600);
+  if (S.on) setTimeout(S.click, 60);
   sync();
 };
 function sync() { document.querySelectorAll('.sb').forEach(b => { b.classList.toggle('off', !S.on); b.classList.toggle('live', !!(S.on && S.ctx)); b.setAttribute('aria-pressed', S.on); b.setAttribute('aria-label', S.on ? 'Sound on – click to mute' : 'Sound off – click to turn on'); }); }
@@ -61,7 +55,6 @@ addEventListener('DOMContentLoaded', sync); sync();
 // first click / key starts audio (browsers block it before that)
 const first = e => { if (e.target.closest && e.target.closest('.sb')) return; boot(); removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); };
 addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
-addEventListener('pagehide', () => { try { if (S.track) sessionStorage.setItem(POS, S.track.currentTime); } catch (e) {} });
 
 // wire the page: hover ticks on anything clickable, taps on click
 const HOV = 'a, button, .mc, .ind a, .chips2 button, .loc-list button, .pin button';
