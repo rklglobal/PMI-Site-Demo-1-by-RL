@@ -158,17 +158,17 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 .rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:26px;background:var(--glass);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.35);transition:opacity .4s,transform .5s var(--ease)}
 .rail::before{content:"";position:absolute;right:100%;top:-10px;bottom:-10px;width:230px}   /* hover bridge so the labels stay open */
 .rail button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--ink);isolation:isolate}
-.rail button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:var(--red);transform:scale(0);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.rail button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:var(--red);transform:scale(0);transition:transform .2s ease-out}
 .rail button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.3,1.6,.5,1),color .3s}
 .rail button svg path,.rail button svg circle,.rail button svg rect{stroke-dasharray:1;stroke-dashoffset:0}
-.rail button span{position:absolute;right:calc(100% + 14px);top:50%;pointer-events:none;font:600 12px Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;white-space:nowrap;color:var(--ink);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);padding:5px 11px;border-radius:14px;box-shadow:0 10px 24px -16px rgba(0,0,0,.4);opacity:0;transform:translate(14px,-50%);transition:opacity .3s,transform .45s var(--ease),color .3s,background .3s,border-color .3s}
+.rail button{transition:color .2s}
+.rail button span{position:absolute;right:calc(100% + 14px);top:50%;pointer-events:none;font:600 12px Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;white-space:nowrap;color:var(--ink);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);padding:5px 11px;border-radius:14px;box-shadow:0 10px 24px -16px rgba(0,0,0,.4);opacity:0;transform:translate(14px,-50%);transition:opacity .25s,transform .35s var(--ease),color .2s,background .2s,border-color .2s}
 .rail:hover button span{opacity:1;transform:translate(0,-50%);pointer-events:auto}
-.rail:hover button:nth-child(2) span{transition-delay:.03s}.rail:hover button:nth-child(3) span{transition-delay:.06s}.rail:hover button:nth-child(4) span{transition-delay:.09s}.rail:hover button:nth-child(5) span{transition-delay:.12s}.rail:hover button:nth-child(6) span{transition-delay:.15s}.rail:hover button:nth-child(7) span{transition-delay:.18s}.rail:hover button:nth-child(8) span{transition-delay:.21s}
 .rail button:hover{color:#fff}
 .rail button:hover::before{transform:scale(1)}
 .rail button:hover svg{transform:scale(1.12) rotate(-8deg)}
 .rail button:hover svg path,.rail button:hover svg circle,.rail button:hover svg rect{animation:redraw .8s var(--ease)}
-.rail button:hover span{background:var(--red);border-color:var(--red);color:#fff;transition-delay:0s}
+.rail button:hover span{background:var(--red);border-color:var(--red);color:#fff}
 .rail button.on{color:#fff;box-shadow:0 8px 18px -8px rgba(224,48,30,.7)}
 .rail button.on::before{transform:scale(1)}
 .rail button.on span{color:var(--red)}
