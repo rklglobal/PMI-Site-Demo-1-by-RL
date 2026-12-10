@@ -90,7 +90,7 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 @media(hover:hover){.nav>div:hover .mega{transform:translate(-50%,0)}}
 .nav>div.op .mega,.nav>div:focus-within .mega{transform:translate(-50%,0)}
 .mega .mf{background:var(--deep);color:#fff;padding:28px 26px;position:relative;overflow:hidden}
-.mega .mf::after{content:"";position:absolute;right:-40px;bottom:-40px;width:150px;height:150px;border:22px solid var(--red);transform:rotate(45deg);opacity:.9}
+.mega .mf::after{content:"";position:absolute;right:-50px;bottom:4px;width:150px;height:132px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 176'%3E%3Cpolygon points='100,14 188,166 12,166' fill='none' stroke='%23E0301E' stroke-width='20' stroke-linejoin='miter'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-18deg);opacity:.9}
 .mega .mf p{font:600 12px Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--red);margin:0 0 10px}
 .mega .mf h4{font-size:28px;text-transform:uppercase;line-height:1.05;margin-bottom:12px;color:#fff}
 .mega .mf span{display:block;font-size:13.5px;line-height:1.6;color:#b9bfc5;margin-bottom:20px;position:relative;z-index:1}
