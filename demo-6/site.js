@@ -75,6 +75,13 @@ tg && tg.addEventListener('click', () => { SND('open'); H.classList.add('tt'); H
 const hd = $('#hd'), prog = $('.prog');
 const onScroll = () => { const y = scrollY, max = document.documentElement.scrollHeight - innerHeight; hd.classList.toggle('sm', y > 60); prog && prog.style.setProperty('--p', max > 0 ? Math.min(1, y / max) : 0); };
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
+// home "Scroll to explore": glides to the next section, fades once the visitor starts scrolling
+const cue = document.querySelector('.cue');
+if (cue) {
+  const nx = cue.closest('section').nextElementSibling;
+  cue.addEventListener('click', e => { e.preventDefault(); if (nx) scrollTo({ top: nx.getBoundingClientRect().top + scrollY - (document.querySelector('header')?.offsetHeight || 0), behavior: 'smooth' }); });
+  const fade = () => cue.classList.toggle('gone', scrollY > 60); addEventListener('scroll', fade, { passive: true }); fade();
+}
 
 /* ---------- menus: hover on desktop; first tap opens on touch; full-screen menu on phones ---------- */
 const nav = $('#nav'), mb = $('#mb'), touch = matchMedia('(hover:none)'), small = () => document.documentElement.clientWidth <= 1380;

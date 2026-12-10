@@ -208,9 +208,14 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 .facts div:first-child{border-left:0}
 .facts b{display:block;font:700 40px/1 Oswald,sans-serif;color:#fff}.facts b em{font-style:normal;color:var(--red)}
 .facts div>span{font:600 12px Oswald,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#cfd4d8}
-.cue{position:absolute;z-index:3;right:56px;bottom:118px;width:26px;height:42px;border:2px solid rgba(255,255,255,.7);border-radius:14px}
-.cue::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.8s infinite}
-@keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+.cue{position:absolute;z-index:3;left:50%;bottom:112px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-decoration:none;opacity:0;animation:cuein .9s var(--ease) 1.6s forwards;transition:opacity .4s}
+.cue span{font:600 11px Oswald,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.85;transition:opacity .25s,letter-spacing .35s var(--ease)}
+.cue i{position:relative;display:block;width:1px;height:40px;background:rgba(255,255,255,.28);overflow:hidden}
+.cue i::after{content:"";position:absolute;left:0;top:0;width:1px;height:16px;background:var(--red);animation:cue 2s cubic-bezier(.6,0,.3,1) infinite}
+.cue:hover span{opacity:1;letter-spacing:3.6px}
+.cue.gone{opacity:0!important;pointer-events:none}
+@keyframes cuein{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes cue{0%{transform:translateY(-16px)}100%{transform:translateY(40px)}}
 @media(max-width:1380px){.hero.big{min-height:calc(100svh - 96px)}}
 @media(max-width:800px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){border-left:0}.facts div{padding:14px 20px;border-top:1px solid rgba(255,255,255,.12)}.facts b{font-size:30px}.hero.big .hc{padding-bottom:200px}.cue{display:none}}
 @media(max-width:700px){.hero{min-height:0}.hero .hc{padding:56px 22px}.hero h1{font-size:clamp(26px,8.4vw,44px)}.hero.big .hc{padding:48px 22px 190px}.hero.big h1{font-size:clamp(34px,11vw,56px)}.hero p.sub{font-size:16px}}

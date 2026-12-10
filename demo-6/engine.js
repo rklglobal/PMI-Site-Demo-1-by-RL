@@ -68,8 +68,8 @@ export function createEngine(canvas, opts = {}) {
         float mo = (1.0 - band) * uFlat * (0.004 + aRnd.z * 0.009);
         float ma = uTime * (0.5 + aRnd.y * 1.3) * (aRnd.x > 0.5 ? 1.0 : -1.0) + aRnd.x * 60.0;
         p.xy += mo * vec2(cos(ma), sin(ma * 1.07));
-        float hd = length(aTo.xy - uHQ), cyc = mod(uTime, 4.0), ph = cyc * 1.35;      // a wave leaves Port Lavaca (HQ) every 4 s
-        float ring = exp(-pow(hd - ph, 2.0) * 60.0) * (1.0 - smoothstep(1.2, 5.2, ph)) * smoothstep(0.0, 0.08, ph);
+        float hd = length(aTo.xy - uHQ), cyc = mod(uTime, 6.0), ph = cyc * 1.35;      // a wave leaves Port Lavaca (HQ) every 6 s
+        float ring = 0.6 * exp(-pow(hd - ph, 2.0) * 170.0) * (1.0 - smoothstep(1.2, 5.2, ph)) * smoothstep(0.0, 0.08, ph);
         float core = exp(-hd * hd * 260.0) * (0.55 + 0.45 * exp(-cyc * 3.0));                       // HQ glows and flares as each wave leaves
         vP = (1.0 - band) * uFlat * uLive * max(ring, core);
         p += 0.0025 * vec3(sin(uTime * 1.3 + aRnd.x * 40.0), cos(uTime * 1.1 + aRnd.y * 40.0), sin(uTime * 0.9 + aRnd.z * 40.0));
