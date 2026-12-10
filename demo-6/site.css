@@ -181,7 +181,7 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 @media(max-width:700px){.rail{right:4px;gap:2px}.rail button{width:28px;height:28px}.rail button svg{width:14px;height:14px}}
 
 /* ============ HERO (Quality page size and placement) ============ */
-.hero{position:relative;color:#fff;background:#2c343b;overflow:hidden;min-height:460px;display:flex;align-items:center}
+.hero{position:relative;color:#fff;background:#2c343b;overflow:hidden;min-height:max(460px,min(32vw,760px));display:flex;align-items:center}
 .hero .ph{position:absolute;inset:0;background:var(--img) 50% 40%/cover no-repeat;transform:scale(1.08);animation:kb 14s cubic-bezier(.2,.6,.2,1) forwards;filter:brightness(1.02) saturate(1.05)}
 @keyframes kb{to{transform:scale(1)}}
 .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.44) 38%,rgba(0,0,0,.1) 68%,rgba(0,0,0,0) 100%)}
