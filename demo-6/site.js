@@ -70,7 +70,6 @@ const syncTg = () => tg && tg.setAttribute('aria-checked', H.dataset.pmiMode ===
 syncTg();
 tg && tg.addEventListener('click', () => { SND('open'); H.classList.add('tt'); H.dataset.pmiMode = H.dataset.pmiMode === 'dark' ? 'light' : 'dark'; syncTg(); try { sessionStorage.setItem('pmi6-mode', H.dataset.pmiMode); } catch (e) {} setTimeout(() => H.classList.remove('tt'), 500); });
 
-const sb = $('#sb'); sb && sb.addEventListener('click', () => window.PMI_SND && PMI_SND.toggle());
 
 /* ---------- header: compacts on scroll, red progress line ---------- */
 const hd = $('#hd'), prog = $('.prog');

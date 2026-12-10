@@ -6,7 +6,6 @@
 (() => {
 const KEY = 'pmi6-snd', POS = 'pmi6-snd-t';
 const S = window.PMI_SND = { ctx: null, on: true, track: null };
-try { S.on = sessionStorage.getItem(KEY) !== 'off'; } catch (e) {}
 let noise, ui, master, rev, lastHover = 0, lastEl = null;
 
 function boot() {
@@ -20,7 +19,7 @@ function boot() {
   const len = 1.4 * ctx.sampleRate, ir = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
   rev = ctx.createConvolver(); rev.buffer = ir; const rg = ctx.createGain(); rg.gain.value = 0.35; rev.connect(rg).connect(master);
-  ui = ctx.createGain(); ui.gain.value = 0.9; ui.connect(master); const us = ctx.createGain(); us.gain.value = 0.25; ui.connect(us).connect(rev);
+  ui = ctx.createGain(); ui.gain.value = 0.9; ui.connect(master); const us = ctx.createGain(); us.gain.value = 0.08; ui.connect(us).connect(rev);
   const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; noise = nb;
   sync();
 }
@@ -38,7 +37,7 @@ function air(f0, f1, dur, g, q = 4, delay = 0, attack = 0.004) {
   s.connect(f).connect(e).connect(ui); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
 }
 S.hover = () => { return; if (!ok()) return; air(7200, 9000, 0.03, 0.05, 8); tone(2400, 2600, 0.03, 0.012); };
-S.click = () => { if (!ok()) return; air(9000, 11000, 0.025, 0.08, 6); air(8000, 10000, 0.03, 0.06, 6, 0.07); tone(880, 1320, 0.08, 0.03); };
+S.click = () => { if (!ok()) return; air(6000, 6500, 0.012, 0.045, 3); tone(1500, 1150, 0.035, 0.0225); };
 S.open = () => { return; if (!ok()) return; air(600, 4200, 0.32, 0.05, 1.6, 0, 0.12); tone(523, 784, 0.24, 0.022, 'sine', 0.02); tone(784, 1047, 0.3, 0.014, 'sine', 0.08); };
 S.close = () => { return; if (!ok()) return; air(3800, 600, 0.26, 0.045, 1.6, 0, 0.03); tone(784, 523, 0.18, 0.018); };
 S.whoosh = () => { return; if (!ok()) return; air(400, 2400, 0.55, 0.04, 0.8, 0, 0.25); };
@@ -50,13 +49,13 @@ S.toggle = () => {
   sync();
 };
 function sync() { document.querySelectorAll('.sb').forEach(b => { b.classList.toggle('off', !S.on); b.classList.toggle('live', !!(S.on && S.ctx)); b.setAttribute('aria-pressed', S.on); b.setAttribute('aria-label', S.on ? 'Sound on – click to mute' : 'Sound off – click to turn on'); }); }
-addEventListener('DOMContentLoaded', sync); sync();
+
 
 // first click / key starts audio (browsers block it before that)
-const first = e => { if (e.target.closest && e.target.closest('.sb')) return; boot(); removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); };
+const first = e => { boot(); removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); };
 addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
 
 // wire the page: hover ticks on anything clickable, taps on click
 const HOV = 'a, button, .mc, .ind a, .chips2 button, .loc-list button, .pin button';
-document.addEventListener('click', e => { if (e.target.closest('.sb')) return; if (e.target.closest(HOV)) S.click(); }, true);
+document.addEventListener('click', e => { if (e.target.closest(HOV)) S.click(); }, true);
 })();
