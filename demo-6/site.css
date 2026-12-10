@@ -217,7 +217,7 @@ html[data-pmi-mode=dark] .mc:hover{box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
 
 /* ============ SPLIT INTRO ============ */
 .split{display:grid;grid-template-columns:1.05fr 1fr;gap:64px;align-items:center}
-.split .pic{position:relative;aspect-ratio:4/3.2;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%)}
+.split .pic{position:relative;aspect-ratio:4/3.2;overflow:hidden}
 .split .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;transform:scale(1.12);transition:transform 1.8s var(--ease)}
 .split .pic.in img{transform:scale(1)}
 .split .pic::after{content:"";position:absolute;left:0;bottom:0;width:120px;height:6px;background:var(--red)}
