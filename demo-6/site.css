@@ -18,7 +18,7 @@ img{max-width:100%}
 .in .rule,.rule.in{transform:scaleX(1)}
 [data-r]{opacity:0;transform:translateY(30px);filter:blur(6px);transition:opacity 1s var(--ease),transform 1s var(--ease),filter 1s var(--ease)}
 [data-r].in{opacity:1;transform:none;filter:none}
-.sec{padding:96px 0}
+.sec{padding:clamp(56px,6.5vw,88px) 0}
 .sec.g{background:var(--gray)}
 .h2{font-size:clamp(32px,4.4vw,50px);text-transform:uppercase}
 .h2 em{font-style:normal;color:var(--red)}
@@ -554,3 +554,6 @@ html.pt-out #pt{animation:ptLineIn .32s cubic-bezier(.65,0,.35,1) forwards}
 @keyframes ptLineIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes ptLineOut{to{transform:scaleX(0)}}
 .cue span{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+/* tighter vertical rhythm on phones */
+@media(max-width:700px){.head{margin-bottom:28px}.rule{margin:14px 0 18px}.val{padding:44px 0}.mapsec{padding-top:48px;padding-bottom:32px}.mis,.prc,.crt{padding-top:56px!important;padding-bottom:56px!important}.fnd{padding-bottom:56px!important}
+  .hero::before{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.62) 60%,rgba(0,0,0,.5) 100%)}}
