@@ -553,7 +553,8 @@ function gulfMap(N) {
       const cand = []; for (let y = p.y0 + h / 2; y < p.y1; y += h) for (let x = p.x0 + h / 2 + ((Math.round((y - p.y0) / h) % 2) * h / 2); x < p.x1; x += h) { const jx = x + (R() - 0.5) * h * 0.7, jy = y + (R() - 0.5) * h * 0.7; if (inside(p.r, jx, jy)) cand.push(jx, jy); }
       const m = cand.length / 2; for (let q = 0; q < Math.min(n, m); q++) { const j = q + ((R() * (m - q)) | 0); [cand[q * 2], cand[j * 2]] = [cand[j * 2], cand[q * 2]]; [cand[q * 2 + 1], cand[j * 2 + 1]] = [cand[j * 2 + 1], cand[q * 2 + 1]]; put(cand[q * 2], cand[q * 2 + 1], (R() - 0.5) * 0.02, 0); k++; } }); }
   const per = Math.floor(nCity / CITIES.length);
-  CITIES.forEach(([, lo, la, hq]) => { for (let k = 0; k < per; k++) { const a = R() * PI * 2, rr = Math.sqrt(R()) * (hq ? 0.045 : 0.032); const q = LL(lo, la); put(q[0] + Math.cos(a) * rr, q[1] + Math.sin(a) * rr, 0.03, 1); } });
+  // Demo 6: no particle dots at the cities - the pins mark them, and the dots sat off the pins when zoomed
+  if (0) CITIES.forEach(([, lo, la, hq]) => { for (let k = 0; k < per; k++) { const a = R() * PI * 2, rr = Math.sqrt(R()) * (hq ? 0.045 : 0.032); const q = LL(lo, la); put(q[0] + Math.cos(a) * rr, q[1] + Math.sin(a) * rr, 0.03, 1); } });
   { const x0 = PX(JM.lo - 3.5), x1 = PX(JM.lo + 3.5), y0 = PY(JM.la - 1.7), y1 = PY(JM.la + 1.9), n = Math.floor(N * 0.012); for (let k = 0; k < n; k++) { const u = R(), e = (R() * 4) | 0; put(e < 2 ? x0 + (x1 - x0) * u : e === 2 ? x0 : x1, e === 0 ? y0 : e === 1 ? y1 : y0 + (y1 - y0) * u, 0.02, 0); } }
   while (i < N) { const j = (R() * i) | 0; put(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2], tint[j]); }
   const bx0 = PX(-100.4), bx1 = PX(-85.6), by0 = PY(23.4), by1 = PY(33.7);      // frame the working coast; west Texas and Florida run past the edges

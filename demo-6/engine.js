@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildSet, CITIES } from './models.js?v=1';
+import { buildSet, CITIES } from './models.js?v=2';
 
 /* Particle engine (from Demo 3), trimmed for Demo 6: builds only the keys it is given (Demo 6 uses the map).
    Particle engine for Demo 3. One fixed canvas sits behind the page. Sections that show a model carry a
