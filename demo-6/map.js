@@ -45,7 +45,7 @@ export function initMap(loc) {
     const pts = CITIES.map((c, k) => k).filter(k => CITY_ST[k] === code).map(cityPt), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), r = stage.getBoundingClientRect(), p1 = engine.ppu() / m.k;
     const fitK = pts.length > 1 ? Math.min(r.width * 0.6 / ((x1 - x0) * p1), r.height * 0.55 / ((y1 - y0) * p1 * 0.95)) : 2.6;
-    focus = code; m.tx = (x0 + x1) / 2; m.ty = (y0 + y1) / 2; m.tk = Math.max(1.4, Math.min(code === 'TX' ? 1.9 : 2.6, fitK)); hintText();
+    window.PMI_SND && PMI_SND.whoosh(); focus = code; m.tx = (x0 + x1) / 2; m.ty = (y0 + y1) / 2; m.tk = Math.max(1.4, Math.min(code === 'TX' ? 1.9 : 2.6, fitK)); hintText();
   }
   $$('.chips2 button', loc).forEach(b => b.onclick = () => setFocus(b.dataset.s || null));
   $$('.loc-list button', loc).forEach(b => b.onclick = () => { const k = +b.dataset.k; if (focus !== CITY_ST[k]) setFocus(CITY_ST[k]); setTimeout(() => openPop(k), 650); });
@@ -55,9 +55,9 @@ export function initMap(loc) {
     const [n] = CITIES[k], info = LOCINFO[n]; popK = k; pins.forEach((p, j) => p.classList.toggle('sel', j === k)); $$('.loc-list button', loc).forEach(b => b.classList.toggle('sel', +b.dataset.k === k));
     const rows = info.rows.map(([a, b]) => `<li><span>${a}</span><b>${a === 'Phone' ? tel(b) : b}</b></li>`).join('');
     pop.innerHTML = `<button class="pop-x" aria-label="Close">×</button><div class="pop-ph"><img src="${info.img}" alt="">${info.hq ? '' : '<span class="pop-tag">Placeholder photo</span>'}<div class="pop-t"><p>${info.hq ? '<i>HQ</i>' : ''}${info.st}</p><h4>${n.replace(', Jamaica', '')}</h4></div></div><div class="pop-b">${rows ? `<ul>${rows}</ul>` : `<p style="margin:0 0 14px">PMI location serving the region.</p>`}<div style="display:flex;gap:8px;flex-wrap:wrap">${info.q ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.q)}">Directions</a>` : ''}<a class="btn ln" href="mailto:bids@palaciosmarineindustrial.com?subject=${encodeURIComponent('Quote request – ' + n)}">Request a Quote</a></div></div>`;
-    pop.querySelector('.pop-x').onclick = closePop; pop.classList.add('open'); pop.setAttribute('aria-hidden', false); placePop();
+    window.PMI_SND && PMI_SND.open(); pop.querySelector('.pop-x').onclick = closePop; pop.classList.add('open'); pop.setAttribute('aria-hidden', false); placePop();
   }
-  function closePop() { if (popK < 0) return; popK = -1; pop.classList.remove('open'); pop.setAttribute('aria-hidden', true); pins.forEach(p => p.classList.remove('sel')); $$('.loc-list button', loc).forEach(b => b.classList.remove('sel')); }
+  function closePop() { if (popK < 0) return; window.PMI_SND && PMI_SND.close(); popK = -1; pop.classList.remove('open'); pop.setAttribute('aria-hidden', true); pins.forEach(p => p.classList.remove('sel')); $$('.loc-list button', loc).forEach(b => b.classList.remove('sel')); }
   function placePop() { if (popK < 0) return; const lr = loc.getBoundingClientRect(), p = pins[popK], x = p._x - lr.left, y = p._y - lr.top, W = pop.offsetWidth, H = pop.offsetHeight; let px = Math.min(lr.width - W - 10, Math.max(10, x - W / 2)), py = y - 48 - H; const sr = stage.getBoundingClientRect(); if (py < 10 || (lr.width < 700 && y - 48 - H < sr.top - lr.top)) py = Math.min(lr.height - H - 10, y + 14); pop.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`; pop.style.setProperty('--pt', pop.style.transform); }
   engine.U.uOrb.value.set(HOME[0], HOME[1] + 0.05, 0);
   let hqSet = false, live = 0;

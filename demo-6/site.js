@@ -3,6 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const H = document.documentElement;
 const PMI = window.PMI = window.PMI || {};
+const SND = k => { const s = window.PMI_SND; s && s[k] && s[k](); };
 
 /* ---------- icons (24px line icons) ---------- */
 const I = PMI.I = {
@@ -67,7 +68,9 @@ $$('[data-ic]').forEach(el => { if (!el.innerHTML.trim()) el.innerHTML = svg(el.
 const tg = $('#tg');
 const syncTg = () => tg && tg.setAttribute('aria-checked', H.dataset.pmiMode === 'dark');
 syncTg();
-tg && tg.addEventListener('click', () => { H.classList.add('tt'); H.dataset.pmiMode = H.dataset.pmiMode === 'dark' ? 'light' : 'dark'; syncTg(); try { sessionStorage.setItem('pmi6-mode', H.dataset.pmiMode); } catch (e) {} setTimeout(() => H.classList.remove('tt'), 500); });
+tg && tg.addEventListener('click', () => { SND('open'); H.classList.add('tt'); H.dataset.pmiMode = H.dataset.pmiMode === 'dark' ? 'light' : 'dark'; syncTg(); try { sessionStorage.setItem('pmi6-mode', H.dataset.pmiMode); } catch (e) {} setTimeout(() => H.classList.remove('tt'), 500); });
+
+const sb = $('#sb'); sb && sb.addEventListener('click', () => window.PMI_SND && PMI_SND.toggle());
 
 /* ---------- header: compacts on scroll, red progress line ---------- */
 const hd = $('#hd'), prog = $('.prog');
@@ -75,14 +78,14 @@ const onScroll = () => { const y = scrollY, max = document.documentElement.scrol
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
 /* ---------- menus: hover on desktop; first tap opens on touch; full-screen menu on phones ---------- */
-const nav = $('#nav'), mb = $('#mb'), touch = matchMedia('(hover:none)'), small = () => document.documentElement.clientWidth <= 1180;
+const nav = $('#nav'), mb = $('#mb'), touch = matchMedia('(hover:none)'), small = () => document.documentElement.clientWidth <= 1380;
 $$('.nav>div').forEach((d, k) => d.style.setProperty('--k', k));
 const closeDD = () => $$('.nav>div.op').forEach(d => d.classList.remove('op'));
 const fit = dd => { if (small() || dd.classList.contains('mega')) return; dd.style.left = ''; const W = document.documentElement.clientWidth, r = dd.getBoundingClientRect(), m = 12; if (r.right > W - m) dd.style.left = (parseFloat(getComputedStyle(dd).left) - (r.right - (W - m))) + 'px'; };
 $$('.nav>div').forEach(d => { const a = $('a.t', d), dd = $('.dd', d); if (!dd) return;
-  d.addEventListener('mouseenter', () => fit(dd));
-  a.addEventListener('click', e => { if (!touch.matches && !small()) return; e.preventDefault(); if (small()) { const o = d.classList.contains('op'); closeDD(); if (!o) d.classList.add('op'); return; } if (d.classList.contains('op')) { location.href = a.href; return; } closeDD(); d.classList.add('op'); fit(dd); }); });
-const setMenu = o => { hd.classList.toggle('open', o); document.body.classList.toggle('menu', o); mb.setAttribute('aria-expanded', o); if (o) document.documentElement.style.setProperty('--navtop', hd.getBoundingClientRect().bottom + 'px'); else closeDD(); };
+  d.addEventListener('mouseenter', () => { fit(dd); if (!small()) SND('open'); });
+  a.addEventListener('click', e => { if (!touch.matches && !small()) return; e.preventDefault(); if (small()) { const o = d.classList.contains('op'); closeDD(); if (!o) d.classList.add('op'); SND(o ? 'close' : 'open'); return; } if (d.classList.contains('op')) { location.href = a.href; return; } closeDD(); d.classList.add('op'); fit(dd); }); });
+const setMenu = o => { if (o !== hd.classList.contains('open')) SND(o ? 'open' : 'close'); hd.classList.toggle('open', o); document.body.classList.toggle('menu', o); mb.setAttribute('aria-expanded', o); if (o) document.documentElement.style.setProperty('--navtop', hd.getBoundingClientRect().bottom + 'px'); else closeDD(); };
 mb && mb.addEventListener('click', e => { e.stopPropagation(); setMenu(!hd.classList.contains('open')); });
 document.addEventListener('click', e => { if (!nav.contains(e.target)) { closeDD(); if (small() && hd.classList.contains('open') && !hd.contains(e.target)) setMenu(false); } });
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeDD(); if (hd.classList.contains('open')) setMenu(false); } });
@@ -106,6 +109,7 @@ if (secs.length > 2) {
   const spy = () => {
     const mid = innerHeight * 0.42; let k = 0;
     secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) k = i; });
+    if (spy.k !== undefined && spy.k !== k) SND('whoosh'); spy.k = k;
     btns.forEach((b, i) => b.classList.toggle('on', i === k));
     // light icons over dark sections (hero photos, dark bands)
     const rr = rail.getBoundingClientRect(), y = rr.top + rr.height / 2; const under = document.elementsFromPoint(innerWidth - 4, y).find(el => el !== rail && !rail.contains(el));
@@ -167,8 +171,8 @@ const fitDia = () => $$('.dia', cdb).forEach(sv => {
 const show = (g, i) => { const L = PMI.sets[g]; i = (i + L.length) % L.length; cur = { g, i }; const x = L[i];
   cdb.innerHTML = (x.html ? x.html() : std(x)) + (L.length > 1 ? `<div class="nv"><button data-nav="-1">← ${L[(i - 1 + L.length) % L.length].t}</button><button data-nav="1">${L[(i + 1) % L.length].t} →</button></div>` : '');
   cdb.scrollTop = 0; fitDia(); cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); };
-const openP = (g, i, btn) => { last = btn; show(g, i); cd.classList.add('open'); document.body.style.overflow = 'hidden'; setTimeout(() => $('.x', cd).focus({ preventScroll: true }), 50); };
-const closeP = () => { cd.classList.remove('open'); document.body.style.overflow = ''; last && last.focus({ preventScroll: true }); };
+const openP = (g, i, btn) => { SND('open'); last = btn; show(g, i); cd.classList.add('open'); document.body.style.overflow = 'hidden'; setTimeout(() => $('.x', cd).focus({ preventScroll: true }), 50); };
+const closeP = () => { if (cd.classList.contains('open')) SND('close'); cd.classList.remove('open'); document.body.style.overflow = ''; last && last.focus({ preventScroll: true }); };
 if (cd) {
   document.addEventListener('click', e => { const n = e.target.closest('[data-nav]'); if (n && cd.contains(n)) { show(cur.g, cur.i + +n.dataset.nav); return; }
     const b = e.target.closest('[data-g]'); if (b && PMI.sets[b.dataset.g]) { e.preventDefault(); openP(b.dataset.g, +b.dataset.i, b); return; } if (e.target.closest('[data-close]')) closeP(); });
