@@ -1,4 +1,4 @@
-import { createEngine, CITIES } from './engine.js?v=16';
+import { createEngine, CITIES } from './engine.js?v=18';
 
 /* Particle map of PMI's offices (Demo 2 / Demo 3 map). Tap a state to move in, tap a pin for its window.
    Office details come from the current site's Contact Us and Careers pages. */
@@ -73,7 +73,7 @@ export function initMap(loc) {
   engine.setStage(null); Object.assign(engine.map, { x: HOME[0], tx: HOME[0], y: HOME[1], ty: HOME[1] });
   new IntersectionObserver(es => es.forEach(e => {
     active = e.isIntersecting;
-    if (active) { engine.setStage(stage, { flat: true, clip: stage, zoom: 0.6 }); if (!built) { built = true; engine.assemble(2.6); showPins(); deep(2800); } }
+    if (active) { engine.setStage(stage, { flat: true, clip: stage, zoom: 0.6, snap: !built }); if (!built) { built = true; engine.place(); showPins(); deep(400); } }
     else { engine.setStage(null); closePop(); }
   }), { threshold: 0.01 }).observe(loc);
   // gestures: tap a state, drag to pan once zoomed, pinch / ctrl+wheel to zoom, double tap to reset
@@ -91,7 +91,7 @@ export function initMap(loc) {
   addEventListener('pointerdown', e => { if (popK >= 0 && !e.target.closest('.pop') && !e.target.closest('.pin') && !e.target.closest('.loc-list')) closePop(); });
   function deep(wait) { const h = /^#loc-(\d+)$/.exec(location.hash); if (!h) return; const k = +h[1]; if (!CITIES[k]) return; setTimeout(() => { setFocus(CITY_ST[k]); setTimeout(() => { openPop(k); setTimeout(() => { const r = pop.getBoundingClientRect(); if (r.bottom > innerHeight - 16) scrollBy({ top: r.bottom - innerHeight + 24, behavior: 'smooth' }); }, 150); }, 700); }, wait); }
   if (/^#loc-\d+$/.test(location.hash)) stage.scrollIntoView({ block: 'end' });
-  addEventListener('hashchange', () => { if (/^#loc-\d+$/.test(location.hash)) { stage.scrollIntoView({ behavior: 'smooth', block: 'end' }); deep(built ? 600 : 2800); } });
+  addEventListener('hashchange', () => { if (/^#loc-\d+$/.test(location.hash)) { stage.scrollIntoView({ behavior: 'smooth', block: 'end' }); deep(built ? 600 : 400); } });
   ['office-port-lavaca.jpg','office-a.jpg','office-b.jpg','office-c.jpg'].forEach(s => { const im = new Image(); im.src = s; });
   window.__map = { engine, setFocus, openPop };
 }

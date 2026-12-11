@@ -125,13 +125,13 @@ export function createEngine(canvas, opts = {}) {
     const r = stage.el.getBoundingClientRect(), flat = !!stage.flat;
     { const c = (stage.clip || stage.el).getBoundingClientRect(), W = innerWidth, H = innerHeight;      // the model never draws outside its own section
       canvas.style.clipPath = `inset(${Math.max(0, c.top).toFixed(0)}px ${Math.max(0, W - c.right).toFixed(0)}px ${Math.max(0, H - c.bottom).toFixed(0)}px ${Math.max(0, c.left).toFixed(0)}px)`; }
-    view.ts = stageScale(r, flat) * (stage.zoom || 1); U.uFade.value = stage.fade || 0; view.s += (view.ts - view.s) * (stage.snap ? 1 : 0.08); stage.snap = false;
-    flatK += ((flat ? 1 : 0) - flatK) * 0.06; U.uFlat.value = flatK;
+    view.ts = stageScale(r, flat) * (stage.zoom || 1); U.uFade.value = stage.fade || 0; const sn = stage.snap; view.s += (view.ts - view.s) * (sn ? 1 : 0.08); stage.snap = false;
+    flatK += ((flat ? 1 : 0) - flatK) * (sn ? 1 : 0.06); U.uFlat.value = flatK;
     map.k += (map.tk - map.k) * 0.12; map.x += (map.tx - map.x) * 0.12; map.y += (map.ty - map.y) * 0.12;
     const mk = flat ? map.k : 1;
     camera.setViewOffset(innerWidth, innerHeight, -(r.left + r.width / 2 - innerWidth / 2), -(r.top + r.height / 2 - innerHeight / 2), innerWidth, innerHeight);
     group.scale.setScalar(view.s * mk); U.uScale.value = view.s * Math.pow(mk, flat ? 0.3 : 0.6);
-    if (flat) { ang += (Math.PI * 2 * Math.round(ang / (Math.PI * 2)) - ang) * 0.08; cloud.position.set(-map.x * flatK, -map.y * flatK, 0); }
+    if (flat) { ang += (Math.PI * 2 * Math.round(ang / (Math.PI * 2)) - ang) * (sn ? 1 : 0.08); cloud.position.set(-map.x * flatK, -map.y * flatK, 0); }
     else { ang += dt * (stage.spin || 0.16); cloud.position.set(0, 0, 0); }
     group.rotation.set(0.26 + (-0.3 - 0.26) * flatK, 0, 0); spin.rotation.y = ang;
     group.updateMatrixWorld();
@@ -162,6 +162,7 @@ export function createEngine(canvas, opts = {}) {
     SH, N, camera, cloud, group, U, map,
     get cur() { return cur; },
     setShape,
+    place() { U.uIntro.value = 0; U.uT.value = 1; morph.on = false; },   // map shown fully formed, no build-up
     assemble(dur = 2.4) { U.uIntro.value = 0; U.uT.value = 0; morph = { t0: performance.now(), dur: dur * 1000, on: true }; },
     setInk(r, g, b) { U.uInk.value.set(r, g, b); },
     U,
